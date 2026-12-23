@@ -57,7 +57,7 @@ Do bảng \code{application\_train.csv} chứa $122$ cột gốc, Bảng~\ref{ta
 \scriptsize
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.24}
-\begin{longtable}{@{}>{\bfseries\raggedright\arraybackslash}p{0.19\textwidth} r >{\raggedright\arraybackslash}p{0.38\textwidth} >{\raggedright\arraybackslash}p{0.31\textwidth}@{}}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.19\textwidth} r >{\raggedright\arraybackslash}p{0.38\textwidth} >{\raggedright\arraybackslash}p{0.31\textwidth}@{}}
 \caption{Hệ thống toàn bộ 122 cột dữ liệu gốc của bảng \code{application\_train.csv} (\textit{Home Credit Default Risk})}\label{tab:A.2}\\
 \toprule
 \textbf{Nhóm thuộc tính} & \textbf{Số cột} & \textbf{Danh sách tên trường chính xác trong tệp dữ liệu} & \textbf{Mô tả nội dung nghiệp vụ} \\
@@ -113,14 +113,14 @@ Trong notebook \code{02b\_HomeCredit\_Preprocessing.ipynb}, hai cột ngày âm 
 \endhead
 \bottomrule
 \endfoot
-\textbf{Bảng chính \code{application}} & \code{age\_years} & $-\text{DAYS\_BIRTH} / 365{,}25$ (tuổi tính theo năm dương) \\
+Bảng chính \code{application} & \code{age\_years} & $-\text{DAYS\_BIRTH} / 365{,}25$ (tuổi tính theo năm dương) \\
 & \code{employment\_years} & $-\text{DAYS\_EMPLOYED} / 365{,}25$ (chỉ tính khi \code{DAYS\_EMPLOYED <= 0}, mã \code{365243} đưa về \code{NaN}) \\
 & \code{credit\_income\_ratio} & \code{AMT\_CREDIT / AMT\_INCOME\_TOTAL} (khi thu nhập $> 0$) \\
 & \code{annuity\_income\_ratio} & \code{AMT\_ANNUITY / AMT\_INCOME\_TOTAL} (khi thu nhập $> 0$) \\
 & \code{credit\_goods\_ratio} & \code{AMT\_CREDIT / AMT\_GOODS\_PRICE} (khi giá hàng hóa $> 0$) \\
 & \code{income\_per\_family\_member} & \code{AMT\_INCOME\_TOTAL / CNT\_FAM\_MEMBERS} (khi số thành viên $> 0$) \\
 \midrule
-\textbf{\code{bureau.csv}}\newline (\code{DAYS\_CREDIT < 0} \& \code{DAYS\_CREDIT\_UPDATE <= 0}) & \code{bureau\_loans} & Tổng số khoản vay lịch sử tại các tổ chức khác (điền $0$ sau khi tách cờ \code{\_available}) \\
+\code{bureau.csv}\newline (\code{DAYS\_CREDIT < 0} \& \code{DAYS\_CREDIT\_UPDATE <= 0}) & \code{bureau\_loans} & Tổng số khoản vay lịch sử tại các tổ chức khác (điền $0$ sau khi tách cờ \code{\_available}) \\
 & \code{bureau\_active\_loans} & Số khoản vay có trạng thái \code{CREDIT\_ACTIVE == "Active"} \\
 & \code{bureau\_days\_overdue\_max} & Giá trị lớn nhất của \code{CREDIT\_DAY\_OVERDUE} \\
 & \code{bureau\_AMT\_CREDIT\_SUM} & Tổng hạn mức tín dụng các khoản vay tại Bureau \\
@@ -128,26 +128,26 @@ Trong notebook \code{02b\_HomeCredit\_Preprocessing.ipynb}, hai cột ngày âm 
 & \code{bureau\_AMT\_CREDIT\_SUM\_OVERDUE} & Tổng số tiền đang quá hạn tại Bureau \\
 & \code{bureau\_debt\_to\_credit} & Tỷ số \code{bureau\_AMT\_CREDIT\_SUM\_DEBT / bureau\_AMT\_CREDIT\_SUM} \\
 \midrule
-\textbf{\code{bureau\_balance.csv}}\newline (\code{MONTHS\_BALANCE < 0}, \code{STATUS} $\in \{0..5, \text{C}\}$) & \code{bureau\_balance\_months} & Tổng số tháng có bản ghi theo dõi hợp lệ (điền $0$ sau khi tách cờ) \\
+\code{bureau\_balance.csv}\newline (\code{MONTHS\_BALANCE < 0}, \code{STATUS} $\in \{0..5, \text{C}\}$) & \code{bureau\_balance\_months} & Tổng số tháng có bản ghi theo dõi hợp lệ (điền $0$ sau khi tách cờ) \\
 & \code{bureau\_balance\_late\_months} & Tổng số tháng phát sinh trễ hạn (\code{STATUS} $\in \{1, 2, 3, 4, 5\}$) \\
 & \code{bureau\_balance\_late\_rate} & Tỷ số \code{bureau\_balance\_late\_months / bureau\_balance\_months} \\
 \midrule
-\textbf{\code{previous\_application.csv}}\newline (\code{DAYS\_DECISION < 0}) & \code{previous\_applications} & Tổng số đơn từng đăng ký vay trước đây tại Home Credit (điền $0$ sau khi tách cờ) \\
+\code{previous\_application.csv}\newline (\code{DAYS\_DECISION < 0}) & \code{previous\_applications} & Tổng số đơn từng đăng ký vay trước đây tại Home Credit (điền $0$ sau khi tách cờ) \\
 & \code{previous\_approved} & Số đơn đăng ký cũ được phê duyệt (\code{NAME\_CONTRACT\_STATUS == "Approved"}) \\
 & \code{previous\_refused} & Số đơn đăng ký cũ bị từ chối (\code{NAME\_CONTRACT\_STATUS == "Refused"}) \\
 & \code{previous\_refused\_rate} & Tỷ số \code{previous\_refused / previous\_applications} \\
 \midrule
-\textbf{\code{installments\_payments.csv}}\newline (\code{DAYS\_ENTRY\_PAYMENT < 0} \& \code{DAYS\_INSTALMENT < 0}) & \code{installments\_payment\_rows} & Tổng số kỳ trả góp lịch sử (điền $0$ sau khi tách cờ) \\
+\code{installments\_payments.csv}\newline (\code{DAYS\_ENTRY\_PAYMENT < 0} \& \code{DAYS\_INSTALMENT < 0}) & \code{installments\_payment\_rows} & Tổng số kỳ trả góp lịch sử (điền $0$ sau khi tách cờ) \\
 & \code{installments\_late\_rows} & Số kỳ thanh toán trễ hạn ($\text{DPD} = \text{DAYS\_ENTRY\_PAYMENT} - \text{DAYS\_INSTALMENT} > 0$) \\
 & \code{installments\_days\_late\_max} & Số ngày trả chậm cực đại trong các kỳ trả góp cũ \\
 & \code{installments\_late\_rate} & Tỷ số \code{installments\_late\_rows / installments\_payment\_rows} \\
 \midrule
-\textbf{\code{POS\_CASH\_balance.csv}}\newline (\code{MONTHS\_BALANCE < 0}) & \code{pos\_months} & Tổng số tháng quan sát hợp đồng POS / tiền mặt cũ (điền $0$ sau khi tách cờ) \\
+\code{POS\_CASH\_balance.csv}\newline (\code{MONTHS\_BALANCE < 0}) & \code{pos\_months} & Tổng số tháng quan sát hợp đồng POS / tiền mặt cũ (điền $0$ sau khi tách cờ) \\
 & \code{pos\_late\_months} & Số tháng phát sinh ngày quá hạn (\code{SK\_DPD > 0}) \\
 & \code{pos\_days\_late\_max} & Giá trị \code{SK\_DPD} lớn nhất trên hợp đồng POS / tiền mặt \\
 & \code{pos\_late\_rate} & Tỷ số \code{pos\_late\_months / pos\_months} \\
 \midrule
-\textbf{\code{credit\_card\_balance.csv}}\newline (\code{MONTHS\_BALANCE < 0}) & \code{card\_months} & Tổng số tháng có sao kê thẻ tín dụng cũ (điền $0$ sau khi tách cờ) \\
+\code{credit\_card\_balance.csv}\newline (\code{MONTHS\_BALANCE < 0}) & \code{card\_months} & Tổng số tháng có sao kê thẻ tín dụng cũ (điền $0$ sau khi tách cờ) \\
 & \code{card\_late\_months} & Số tháng sao kê thẻ có \code{SK\_DPD > 0} \\
 & \code{card\_days\_late\_max} & Số ngày quá hạn thẻ lớn nhất \\
 & \code{card\_balance\_sum} & Tổng dư nợ thẻ cộng dồn qua các tháng sao kê \\
@@ -155,7 +155,7 @@ Trong notebook \code{02b\_HomeCredit\_Preprocessing.ipynb}, hai cột ngày âm 
 & \code{card\_utilization} & Tỷ số sử dụng hạn mức thẻ \code{card\_balance\_sum / card\_limit\_sum} \\
 & \code{card\_late\_rate} & Tỷ số tháng quá hạn thẻ \code{card\_late\_months / card\_months} \\
 \midrule
-\textbf{Nhóm $6$ cờ hiện diện lịch sử} & \code{bureau\_loans\_available}, \code{bureau\_balance\_months\_available}, \code{previous\_applications\_available}, \code{installments\_payment\_rows\_available}, \code{pos\_months\_available}, \code{card\_months\_available} & Nhận giá trị $1$ nếu khách hàng có ít nhất một bản ghi hợp lệ tại bảng lịch sử tương ứng trước ngày nộp hồ sơ, ngược lại bằng $0$ \\
+Nhóm $6$ cờ hiện diện lịch sử & \code{bureau\_loans\_available}, \code{bureau\_balance\_months\_available}, \code{previous\_applications\_available}, \code{installments\_payment\_rows\_available}, \code{pos\_months\_available}, \code{card\_months\_available} & Nhận giá trị $1$ nếu khách hàng có ít nhất một bản ghi hợp lệ tại bảng lịch sử tương ứng trước ngày nộp hồ sơ, ngược lại bằng $0$ \\
 \end{longtable}
 \endgroup
 
@@ -177,7 +177,7 @@ Bảng~\ref{tab:B.1} tổng hợp toàn bộ $12$ giá trị $\text{IV}$ tham ch
 \renewcommand{\arraystretch}{1.2}
 \begin{tabularx}{\textwidth}{@{}c >{\raggedright\arraybackslash}X r >{\raggedright\arraybackslash}X r@{}}
 \toprule
-\textbf{Hạng} & \textbf{Give Me Some Credit (12 biến)} & \textbf{$\text{IV}_{\text{train}}$} & \textbf{Home Credit Default Risk (Top 15 / 159 biến)} & \textbf{$\text{IV}_{\text{train}}$} \\
+\textbf{Hạng} & \textbf{Give Me Some Credit (12 biến)} & \textbf{IV}$_{\textbf{train}}$ & \textbf{Home Credit Default Risk (Top 15 / 159 biến)} & \textbf{IV}$_{\textbf{train}}$ \\
 \midrule
 1 & \code{late\_count\_total} & $1{,}4909$ & \code{EXT\_SOURCE\_3} & $0{,}3350$ \\
 2 & \code{credit\_utilization} & $1{,}1281$ & \code{EXT\_SOURCE\_2} & $0{,}2985$ \\
@@ -205,7 +205,7 @@ Bảng~\ref{tab:B.1} tổng hợp toàn bộ $12$ giá trị $\text{IV}$ tham ch
 \scriptsize
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.24}
-\begin{tabularx}{\textwidth}{@{}>{\bfseries\raggedright\arraybackslash}p{0.25\textwidth} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.25\textwidth} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
 \toprule
 \textbf{Hạng mục cấu hình} & \textbf{Give Me Some Credit} & \textbf{Home Credit Default Risk} \\
 \midrule
@@ -215,9 +215,9 @@ Hằng số thang điểm (\code{Base / Odds / PDO}) & $600$ điểm / $50 : 1$ 
 \midrule
 Bộ hiệu chỉnh \& Ngưỡng chi phí $5 : 1$ & \code{Isotonic Regression} ; $\tau^* = 0{,}1720$ & \code{Sigmoid (Platt)} ; $\tau^* = 0{,}1550$ \\
 \midrule
-Danh sách đặc trưng được giữ lại ($w_j < 0$) & \textbf{$6$ biến:} \code{late\_count\_total}, \code{credit\_utilization}, \code{NumberOfTimes90DaysLate}, \code{NumberOfTime60-89DaysPastDueNotWorse}, \code{age}, \code{dti\_proxy} & \textbf{$18$ biến:} \code{EXT\_SOURCE\_3}, \code{EXT\_SOURCE\_2}, \code{EXT\_SOURCE\_1}, \code{employment\_years}, \code{bureau\_debt\_to\_credit}, \code{OCCUPATION\_TYPE}, \code{previous\_refused\_rate}, \code{bureau\_active\_loans}, \code{card\_utilization}, \code{installments\_late\_rate}, \code{credit\_goods\_ratio}, \code{ORGANIZATION\_TYPE}, \code{REGION\_RATING\_CLIENT\_W\_CITY}, \code{NAME\_EDUCATION\_TYPE}, \code{DAYS\_LAST\_PHONE\_CHANGE}, \code{CODE\_GENDER}, \code{FLOORSMAX\_MEDI}, \code{DAYS\_ID\_PUBLISH} \\
+Danh sách đặc trưng được giữ lại ($w_j < 0$) & $6$ biến: \code{late\_count\_total}, \code{credit\_utilization}, \code{NumberOfTimes90DaysLate}, \code{NumberOfTime60-89DaysPastDueNotWorse}, \code{age}, \code{dti\_proxy} & $18$ biến: \code{EXT\_SOURCE\_3}, \code{EXT\_SOURCE\_2}, \code{EXT\_SOURCE\_1}, \code{employment\_years}, \code{bureau\_debt\_to\_credit}, \code{OCCUPATION\_TYPE}, \code{previous\_refused\_rate}, \code{bureau\_active\_loans}, \code{card\_utilization}, \code{installments\_late\_rate}, \code{credit\_goods\_ratio}, \code{ORGANIZATION\_TYPE}, \code{REGION\_RATING\_CLIENT\_W\_CITY}, \code{NAME\_EDUCATION\_TYPE}, \code{DAYS\_LAST\_PHONE\_CHANGE}, \code{CODE\_GENDER}, \code{FLOORSMAX\_MEDI}, \code{DAYS\_ID\_PUBLISH} \\
 \midrule
-Đặc trưng bị loại do đảo dấu ($w_j \ge 0$) & Không có ($0$ biến) & \textbf{$7$ biến:} \code{age\_years}, \code{bureau\_AMT\_CREDIT\_SUM\_DEBT}, \code{AMT\_GOODS\_PRICE}, \code{FLAG\_EMP\_PHONE}, \code{REG\_CITY\_NOT\_WORK\_CITY}, \code{NAME\_INCOME\_TYPE}, \code{installments\_days\_late\_max} \\
+Đặc trưng bị loại do đảo dấu ($w_j \ge 0$) & Không có ($0$ biến) & $7$ biến: \code{age\_years}, \code{bureau\_AMT\_CREDIT\_SUM\_DEBT}, \code{AMT\_GOODS\_PRICE}, \code{FLAG\_EMP\_PHONE}, \code{REG\_CITY\_NOT\_WORK\_CITY}, \code{NAME\_INCOME\_TYPE}, \code{installments\_days\_late\_max} \\
 \bottomrule
 \end{tabularx}
 \end{table}
