@@ -1,0 +1,318 @@
+% !TeX program = xelatex
+\documentclass[12pt,a4paper,oneside]{report}
+
+\usepackage[a4paper,left=3.0cm,right=2.0cm,top=2.0cm,bottom=2.0cm,headheight=15pt,headsep=0.5cm,footskip=0.9cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\setsansfont{Times New Roman}
+\setmonofont[Scale=0.90]{Courier New}
+
+\usepackage{indentfirst}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{caption}
+\usepackage{chngcntr}
+\usepackage{eso-pic}
+\usepackage{setspace}
+\usepackage{titlesec}
+\usepackage{tocloft}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{xcolor}
+\usepackage{tcolorbox}
+\tcbuselibrary{breakable,skins}
+\usepackage{fvextra}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc,fit}
+\usepackage{float}
+\usepackage{xurl}
+\usepackage{hyperref}
+
+% Cấu hình thông tin báo cáo
+\newcommand{\UniversityName}{HỌC VIỆN CÔNG NGHỆ BƯU CHÍNH VIỄN THÔNG}
+\newcommand{\FacultyName}{KHOA CÔNG NGHỆ THÔNG TIN 1}
+\newcommand{\CourseName}{HỌC MÁY}
+\newcommand{\ReportTitle}{MÔ HÌNH ĐÁNH GIÁ RỦI RO TÍN DỤNG BẰNG HỌC MÁY}
+\newcommand{\ReportSubTitle}{Credit Risk Prediction using Machine Learning}
+\newcommand{\AdvisorName}{TS. Nguyễn Xuân Đức}
+\newcommand{\GroupNumber}{14}
+
+\definecolor{ptitred}{RGB}{178,24,43}
+\definecolor{navybox}{RGB}{27,54,93}
+\definecolor{softbg}{RGB}{246,248,251}
+\definecolor{codebg}{RGB}{248,249,250}
+\definecolor{codeframe}{RGB}{210,216,224}
+
+% Hộp ghi chú học thuật / kết luận nổi bật
+\newtcolorbox{notebox}[1][]{
+  enhanced,
+  breakable,
+  colback=softbg,
+  colframe=navybox,
+  boxrule=0.6pt,
+  leftrule=3pt,
+  arc=2pt,
+  left=8pt,
+  right=8pt,
+  top=6pt,
+  bottom=6pt,
+  fonttitle=\bfseries,
+  #1
+}
+
+% Hộp mã nguồn hỗ trợ đầy đủ tiếng Việt UTF-8 và tự ngắt dòng
+\DefineVerbatimEnvironment{CodeBlock}{Verbatim}{
+  fontsize=\footnotesize,
+  breaklines=true,
+  breakanywhere=false,
+  tabsize=4,
+  frame=single,
+  rulecolor=\color{codeframe},
+  framesep=6pt
+}
+
+% Macro in mã định danh kế thừa cỡ chữ hiện hành và cho phép ngắt dòng linh hoạt
+\ExplSyntaxOn
+\NewDocumentCommand{\code}{m}{%
+  \tl_set:Nn \l_tmpa_tl {#1}%
+  \tl_replace_all:Nnn \l_tmpa_tl {\_} {\_\allowbreak}%
+  \tl_replace_all:Nnn \l_tmpa_tl {/} {/\allowbreak}%
+  \tl_replace_all:Nnn \l_tmpa_tl {-} {-\allowbreak}%
+  \tl_replace_all:Nnn \l_tmpa_tl {.} {.\allowbreak}%
+  \tl_replace_all:Nnn \l_tmpa_tl {Of} {Of\allowbreak}%
+  \tl_replace_all:Nnn \l_tmpa_tl {Days} {\allowbreak Days}%
+  \tl_replace_all:Nnn \l_tmpa_tl {Past} {\allowbreak Past}%
+  \tl_replace_all:Nnn \l_tmpa_tl {Loans} {\allowbreak Loans}%
+  {\ttfamily \tl_use:N \l_tmpa_tl}%
+}
+\ExplSyntaxOff
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  citecolor=black,
+  urlcolor=black,
+  pdftitle={Mô hình đánh giá rủi ro tín dụng bằng Học máy - Nhóm 14},
+  pdfauthor={Nhóm 14 - Lê Xuân Nhân, Nguyễn Hữu Quân, Vũ Minh Phước}
+}
+
+% Việt hóa tiêu đề tự động
+\renewcommand{\contentsname}{MỤC LỤC}
+\renewcommand{\listfigurename}{DANH MỤC CÁC HÌNH VẼ}
+\renewcommand{\listtablename}{DANH MỤC CÁC BẢNG BIỂU}
+\renewcommand{\chaptername}{CHƯƠNG}
+\renewcommand{\bibname}{DANH MỤC TÀI LIỆU THAM KHẢO}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+
+% Đánh số hình, bảng, công thức theo chương
+\counterwithin{figure}{chapter}
+\counterwithin{table}{chapter}
+\counterwithin{equation}{chapter}
+
+% Định dạng chú thích bảng (phía trên) và hình (phía dưới)
+\captionsetup[table]{
+  position=top,
+  labelfont=bf,
+  labelsep=period,
+  justification=centering,
+  singlelinecheck=true,
+  skip=6pt
+}
+\captionsetup[figure]{
+  position=bottom,
+  labelfont=bf,
+  textfont=it,
+  labelsep=period,
+  justification=centering,
+  singlelinecheck=true,
+  skip=6pt
+}
+
+% Định dạng Mục lục
+\setcounter{tocdepth}{2}
+\setcounter{secnumdepth}{3}
+\renewcommand{\cftchappresnum}{Chương }
+\renewcommand{\cftchapaftersnum}{.}
+\setlength{\cftchapnumwidth}{2.3cm}
+\setlength{\cftsecnumwidth}{1.1cm}
+\setlength{\cftsubsecnumwidth}{1.35cm}
+
+% Định dạng tiêu đề Chương, Mục, Tiểu mục
+\titleformat{\chapter}[block]
+  {\normalfont\bfseries\centering\Large}
+  {\chaptername\ \thechapter.}
+  {0.5em}
+  {\Large}
+\titlespacing*{\chapter}{0pt}{-0.3cm}{0.8cm}
+
+\titleformat{\section}
+  {\normalfont\bfseries\large}
+  {\thesection.}
+  {0.5em}
+  {}
+\titlespacing*{\section}{0pt}{10pt}{4pt}
+
+\titleformat{\subsection}
+  {\normalfont\bfseries\normalsize}
+  {\thesubsection.}
+  {0.5em}
+  {}
+\titlespacing*{\subsection}{0pt}{8pt}{3pt}
+
+\titleformat{\subsubsection}
+  {\normalfont\bfseries\itshape\normalsize}
+  {}
+  {0pt}
+  {}
+\titlespacing*{\subsubsection}{0pt}{6pt}{2pt}
+
+% Định dạng danh sách gọn gàng
+\setlist[itemize]{topsep=3pt,itemsep=2pt,parsep=0pt,leftmargin=1.25cm}
+\setlist[enumerate]{topsep=3pt,itemsep=2pt,parsep=0pt,leftmargin=1.25cm}
+
+% Giãn dòng và thụt đầu dòng chuẩn báo cáo PTIT
+\setstretch{1.15}
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{0pt}
+\emergencystretch=3em
+
+% Header & Footer kiểu BTL (cỡ 10pt, không đường kẻ)
+\newcommand{\ReportRunningHeader}{}
+\newcommand{\SetRunningHeader}[1]{\renewcommand{\ReportRunningHeader}{#1}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[R]{\fontsize{10pt}{12pt}\selectfont\itshape\ReportRunningHeader}
+\fancyfoot[R]{\fontsize{10pt}{12pt}\selectfont\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyfoot[R]{\fontsize{10pt}{12pt}\selectfont\thepage}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \renewcommand{\footrulewidth}{0pt}%
+}
+
+% Khung viền đôi cho trang bìa
+\newcommand{\CoverBorder}{%
+  \AddToShipoutPictureBG*{%
+    \AtPageLowerLeft{%
+      \setlength{\unitlength}{1mm}%
+      \put(15,12){\framebox(183,273){}}%
+      \put(16,13){\framebox(181,271){}}%
+    }%
+  }%
+}
+
+\begin{document}
+
+% ==================== TRANG BÌA CHÍNH ====================
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\thispagestyle{empty}
+\CoverBorder
+\begin{center}
+\vspace*{-0.2cm}
+{\large \UniversityName\par}
+\vspace{0.15cm}
+{\bfseries\large \FacultyName\par}
+\vspace{0.15cm}
+\rule[0.5ex]{2.8cm}{0.4pt}\, {\small o0o} \,\rule[0.5ex]{2.8cm}{0.4pt}
+
+\vspace{0.9cm}
+\IfFileExists{assets/ptit_logo.png}{%
+  \includegraphics[width=3.2cm]{assets/ptit_logo.png}%
+}{%
+  \IfFileExists{assets/credit_risk_image1.png}{%
+    \includegraphics[width=3.2cm]{assets/credit_risk_image1.png}%
+  }{\fbox{\parbox[c][3.2cm][c]{3.2cm}{\centering Logo PTIT}}}%
+}
+
+\vspace{1.7cm}
+{\bfseries\Large BÁO CÁO BÀI THI CUỐI KÌ\par}
+\vspace{0.3cm}
+{\bfseries\large HỌC PHẦN: \CourseName\par}
+\vspace{0.7cm}
+{\bfseries\Large\parbox{0.86\textwidth}{\centering \ReportTitle}\par}
+
+\vspace{1.8cm}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{>{\bfseries}p{4.6cm}p{9.2cm}}
+Giảng viên hướng dẫn: & \AdvisorName \\
+Nhóm thực hiện: & Nhóm \GroupNumber \\
+Lớp học phần: & INT14153-01 \\
+Danh sách thành viên: & \begin{tabular}[t]{@{}l@{}}--\ Lê Xuân Nhân \\ --\ Nguyễn Hữu Quân \\ --\ Vũ Minh Phước\end{tabular} \\
+\end{tabular}
+
+\vfill
+{\bfseries Hà Nội -- 2026\par}
+\vspace*{0.3cm}
+\end{center}
+\end{titlepage}
+
+% ==================== CÁC TRANG ĐẦU (ĐÁNH SỐ LA MÃ) ====================
+\hypersetup{pageanchor=true}
+\clearpage
+\pagenumbering{roman}
+\SetRunningHeader{}
+
+\input{frontmatter/frontmatter.tex}
+\input{appendices/work_assignment.tex}
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{MỤC LỤC}
+\tableofcontents
+
+\input{frontmatter/abbreviations.tex}
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{DANH MỤC CÁC BẢNG BIỂU}
+\listoftables
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{DANH MỤC CÁC HÌNH VẼ}
+\listoffigures
+
+% ==================== NỘI DUNG CHÍNH (ĐÁNH SỐ Ả RẬP 1, 2, 3...) ====================
+\clearpage
+\pagenumbering{arabic}
+
+\SetRunningHeader{Mở đầu}
+\input{frontmatter/introduction.tex}
+
+\clearpage
+\SetRunningHeader{Chương 1 - Cơ sở lý thuyết}
+\input{chapters/chapter1.tex}
+
+\clearpage
+\SetRunningHeader{Chương 2 - Phân tích và tiền xử lý dữ liệu}
+\input{chapters/chapter2.tex}
+
+\clearpage
+\SetRunningHeader{Chương 3 - Phương pháp đề xuất và xây dựng mô hình}
+\input{chapters/chapter3.tex}
+
+\clearpage
+\SetRunningHeader{Chương 4 - Thực nghiệm và đánh giá kết quả}
+\input{chapters/chapter4.tex}
+
+\clearpage
+\SetRunningHeader{Kết luận}
+\input{chapters/conclusion.tex}
+
+\clearpage
+\SetRunningHeader{Danh mục tài liệu tham khảo}
+\input{chapters/references.tex}
+
+
+\end{document}

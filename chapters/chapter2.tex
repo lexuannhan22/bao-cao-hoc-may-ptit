@@ -1,0 +1,358 @@
+\chapter{PHÂN TÍCH VÀ TIỀN XỬ LÝ DỮ LIỆU}
+\section{Mô tả nguồn dữ liệu, kích thước, thuộc tính và biến mục tiêu}
+
+Thực nghiệm của đề tài được đặt trên hai bộ dữ liệu rủi ro tín dụng tiêu dùng quy mô lớn công bố qua nền tảng Kaggle \cite{gmsc2011,homecredit2018}. Hai bộ dữ liệu đại diện cho hai bối cảnh dữ liệu tín dụng rất khác nhau trong thực tế: một bộ dữ liệu bảng đơn gọn nhẹ giàu tín hiệu hành vi quá hạn gần nhất (\textit{Give Me Some Credit}) và một hệ cơ sở dữ liệu quan hệ đa bảng phức tạp với tỷ lệ khuyết thiếu cao hướng tới phân khúc khách hàng mỏng lịch sử ngân hàng (\textit{Home Credit Default Risk}).
+
+\subsection{Bộ dữ liệu Give Me Some Credit}
+
+Bộ dữ liệu \textit{Give Me Some Credit} \cite{gmsc2011} cung cấp thông tin tài chính và lịch sử trả nợ cá nhân của người vay tiêu dùng, bao gồm hai tệp dữ liệu nguồn:
+\begin{itemize}
+  \item Tệp huấn luyện có nhãn (\code{cs-training.csv}): gồm \textbf{$150.000$ hồ sơ}, mỗi hồ sơ có $1$ cột chỉ số định danh dòng (\code{row\_id}), \textbf{$10$ thuộc tính đặc trưng gốc} kiểu số và $1$ cột biến mục tiêu \code{SeriousDlqin2yrs}.
+  \item Tệp kiểm thử cuộc thi (\code{cs-test.csv}): gồm \textbf{$101.503$ hồ sơ} cùng cấu trúc $10$ thuộc tính gốc nhưng cột \code{SeriousDlqin2yrs} để trống hoàn toàn (không công bố nhãn thật).
+\end{itemize}
+
+Biến mục tiêu nhị phân \code{SeriousDlqin2yrs} nhận giá trị $1$ nếu khách hàng phát sinh tình trạng \textbf{quá hạn thanh toán từ $90$ ngày trở lên} (hoặc rơi vào trạng thái nợ xấu nghiêm trọng tương đương) trong vòng $2$ năm tiếp theo kể từ thời điểm quan sát, và nhận giá trị $0$ trong trường hợp ngược lại. Trên toàn bộ $150.000$ hồ sơ có nhãn, có \textbf{$10.026$ hồ sơ} thuộc lớp dương ($y = 1$), chiếm tỷ lệ \textbf{$6{,}6840\%$}, phản ánh mức mất cân bằng lớp điển hình của danh mục tín dụng bán lẻ. Mười thuộc tính gốc của bộ dữ liệu được hệ thống hóa theo bốn nhóm ý nghĩa nghiệp vụ tại Bảng~\ref{tab:2.1}.
+
+\begin{table}[htbp]
+\centering
+\caption{Mô tả 10 thuộc tính gốc và biến mục tiêu của bộ dữ liệu \textit{Give Me Some Credit}}
+\label{tab:2.1}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.20\textwidth}>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}p{0.14\textwidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Nhóm nghiệp vụ} & \textbf{Tên trường dữ liệu} & \textbf{Kiểu gốc} & \textbf{Ý nghĩa nghiệp vụ} \\
+\midrule
+\textbf{Biến mục tiêu} & \code{SeriousDlqin2yrs} & Nhị phân $\{0, 1\}$ & Quá hạn $\ge 90$ ngày trong vòng $2$ năm tiếp theo ($1$: có, $0$: không) \\
+\midrule
+\textbf{Mức sử dụng hạn mức \& Gánh nặng nợ} & \code{RevolvingUtilizationOfUnsecuredLines} & Số thực & Tổng số dư trên thẻ tín dụng và hạn mức tín chấp cá nhân chia cho tổng hạn mức được cấp \\
+& \code{DebtRatio} & Số thực & Chi phí trả nợ hàng tháng, cấp dưỡng và sinh hoạt phí chia cho tổng thu nhập gộp hàng tháng \\
+\midrule
+\textbf{Thu nhập \& Nhân khẩu học} & \code{MonthlyIncome} & Số thực & Thu nhập hàng tháng của người vay \\
+& \code{age} & Số nguyên & Tuổi của người vay (tính theo năm) \\
+& \code{NumberOfDependents} & Số thực (đếm) & Số người phụ thuộc trong gia đình (không tính bản thân người vay) \\
+\midrule
+\textbf{Quy mô khoản vay đang mở} & \code{NumberOfOpenCreditLinesAndLoans} & Số nguyên & Tổng số khoản vay trả góp (ô tô, tiêu dùng...) và hạn mức thẻ tín dụng đang mở \\
+& \code{NumberRealEstateLoansOrLines} & Số nguyên & Số khoản vay thế chấp bất động sản và hạn mức tín dụng nhà ở \\
+\midrule
+\textbf{Lịch sử quá hạn thanh toán ($2$ năm qua)} & \code{NumberOfTime30-59DaysPastDueNotWorse} & Số nguyên & Số lần khách hàng trả chậm từ $30$ đến $59$ ngày (nhưng không tệ hơn) trong $2$ năm qua \\
+& \code{NumberOfTime60-89DaysPastDueNotWorse} & Số nguyên & Số lần khách hàng trả chậm từ $60$ đến $89$ ngày (nhưng không tệ hơn) trong $2$ năm qua \\
+& \code{NumberOfTimes90DaysLate} & Số nguyên & Số lần khách hàng đã từng quá hạn từ $90$ ngày trở lên \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Bộ dữ liệu Home Credit Default Risk}
+
+Bộ dữ liệu \textit{Home Credit Default Risk} do tập đoàn tài chính tiêu dùng Home Credit công bố \cite{homecredit2018} tập trung vào bài toán mở rộng khả năng tiếp cận tín dụng an toàn cho nhóm khách hàng có ít hoặc không có lịch sử giao dịch ngân hàng truyền thống. Khác với cấu trúc một bảng phẳng của \textit{Give Me Some Credit}, dữ liệu của \textit{Home Credit} được tổ chức thành một hệ thống gồm \textbf{$7$ bảng quan hệ} (tổng cộng hơn $58{,}48$ triệu bản ghi trên toàn bộ các tệp nguồn), xoay quanh bảng hồ sơ đăng ký vay hiện tại:
+
+\begin{itemize}
+  \item \textbf{Bảng hồ sơ chính có nhãn (\code{application\_train.csv}):} gồm \textbf{$307.511$ hồ sơ vay} và $122$ cột, trong đó \code{SK\_ID\_CURR} là khóa chính định danh khoản vay hiện tại, \code{TARGET} là nhãn mục tiêu nhị phân, và \textbf{$120$ thuộc tính đặc trưng gốc} (bao gồm cả biến số liên tục, biến đếm rời rạc và biến phân loại định danh) mô tả thông tin khoản vay (\code{AMT\_CREDIT}, \code{AMT\_ANNUITY}, \code{AMT\_GOODS\_PRICE}), thu nhập và nhân khẩu học (\code{AMT\_INCOME\_TOTAL}, \code{CODE\_GENDER}, \code{DAYS\_BIRTH}, \code{DAYS\_EMPLOYED}, học vấn, nghề nghiệp, tình trạng gia đình), chỉ số đánh giá khu vực cư trú, $3$ điểm chuẩn hóa từ nguồn dữ liệu bên ngoài (\code{EXT\_SOURCE\_1}, \code{EXT\_SOURCE\_2}, \code{EXT\_SOURCE\_3}) cùng hàng chục thuộc tính mô tả hiện trạng tòa nhà nơi khách hàng sinh sống. Tệp kiểm thử cuộc thi không công bố nhãn (\code{application\_test.csv}) gồm \textbf{$48.744$ hồ sơ} và $121$ cột (thiếu cột \code{TARGET}).
+  \item \textbf{Sáu bảng lịch sử tín dụng và hành vi thanh toán liên quan:} phản ánh lịch sử của cùng người vay tại các tổ chức tài chính khác (thông qua Trung tâm thông tin tín dụng --- Credit Bureau) cũng như lịch sử các hợp đồng cũ tại chính Home Credit. Quy mô dòng, số cột và khóa liên kết của toàn bộ các bảng được tổng hợp tại Bảng~\ref{tab:2.2}, còn cấu trúc kết nối khóa \code{0..n} giữa các bảng được minh họa tại Hình~\ref{fig:2.1}.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{Kiểm kê quy mô và vai trò của các bảng dữ liệu trong \textit{Home Credit Default Risk}}
+\label{tab:2.2}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.23\textwidth}r r >{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Tên tệp dữ liệu} & \textbf{Số dòng} & \textbf{Số cột} & \textbf{Khóa chính / Khóa nối} & \textbf{Nội dung thông tin phản ánh} \\
+\midrule
+\code{application\_train.csv} & $307.511$ & $122$ & \code{SK\_ID\_CURR} & Hồ sơ đăng ký vay hiện tại (có nhãn \code{TARGET}) \\
+\code{application\_test.csv} & $48.744$ & $121$ & \code{SK\_ID\_CURR} & Hồ sơ đăng ký vay tập thi Kaggle (không công bố nhãn) \\
+\code{bureau.csv} & $1.716.428$ & $17$ & \code{SK\_ID\_BUREAU} $\to$ \code{SK\_ID\_CURR} & Các khoản tín dụng trước đây của khách hàng tại tổ chức tài chính khác \\
+\code{bureau\_balance.csv} & $27.299.925$ & $3$ & \code{SK\_ID\_BUREAU} (nối gián tiếp) & Trạng thái trả nợ hàng tháng của từng khoản vay trong \code{bureau.csv} \\
+\code{previous\_application.csv} & $1.670.214$ & $37$ & \code{SK\_ID\_PREV} $\to$ \code{SK\_ID\_CURR} & Thông tin và kết quả xét duyệt các đơn xin vay trước đây tại Home Credit \\
+\code{POS\_CASH\_balance.csv} & $10.001.358$ & $8$ & \code{SK\_ID\_PREV}, \code{SK\_ID\_CURR} & Lịch sử số dư và số ngày quá hạn hàng tháng của khoản vay mua hàng trả góp / tiền mặt cũ \\
+\code{installments\_payments.csv} & $13.605.401$ & $8$ & \code{SK\_ID\_PREV}, \code{SK\_ID\_CURR} & Lịch sử từng kỳ thanh toán thực tế so với lịch hẹn trả góp tại Home Credit \\
+\code{credit\_card\_balance.csv} & $3.840.312$ & $23$ & \code{SK\_ID\_PREV}, \code{SK\_ID\_CURR} & Sao kê số dư, hạn mức thực tế và ngày trễ hạn hàng tháng của thẻ tín dụng cũ tại Home Credit \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{reports/eda/figures/hinh_3_1.png}
+\caption{Sơ đồ quan hệ khóa (\code{0..n}) giữa bảng hồ sơ vay hiện tại và 6 bảng lịch sử của bộ dữ liệu Home Credit Default Risk.}
+\label{fig:2.1}
+\end{figure}
+
+Như thể hiện trên Hình~\ref{fig:2.1}, mối quan hệ từ bảng hồ sơ chính sang các bảng lịch sử là quan hệ một -- nhiều tùy chọn (\code{0..n}): một khách hàng hiện tại có thể không có bất kỳ bản ghi lịch sử nào ở một bảng phụ, hoặc có hàng chục đến hàng trăm dòng lịch sử giao dịch theo tháng; riêng bảng \code{bureau\_balance.csv} không chứa trực tiếp mã \code{SK\_ID\_CURR} mà phải liên kết bắc cầu qua khóa \code{SK\_ID\_BUREAU} của bảng \code{bureau.csv}.
+
+Biến mục tiêu \code{TARGET} trong \code{application\_train.csv} nhận giá trị $1$ đối với khách hàng \textbf{gặp khó khăn thanh toán} (trả chậm quá $X$ ngày trên ít nhất một trong $Y$ kỳ trả góp đầu tiên của khoản vay theo tiêu chí nội bộ của Home Credit) và bằng $0$ đối với các trường hợp trả nợ đúng hạn. Trong $307.511$ hồ sơ có nhãn, có \textbf{$24.825$ hồ sơ} mang nhãn \code{TARGET = 1}, tương ứng tỷ lệ lớp dương \textbf{$8{,}0729\%$}.
+
+\subsection{Đối chiếu tổng quan và nguyên tắc tách biệt hai bộ dữ liệu}
+
+Bảng~\ref{tab:2.3} đặt hai bộ dữ liệu cạnh nhau để làm nổi bật sự bổ trợ về mặt kiểm chứng thực nghiệm. Dù cả hai cùng giải quyết bài toán dự đoán rủi ro vỡ nợ cá nhân, chúng khác biệt căn bản từ định nghĩa sự kiện vỡ nợ (\code{quá hạn >= 90 ngày trong 2 năm} so với \code{trễ hạn kỳ trả góp đầu}), thang đo tiền tệ, phân khúc khách hàng cho tới độ rộng và cấu trúc quan hệ của thuộc tính. Vì vậy, một nguyên tắc bắt buộc được duy trì xuyên suốt đề tài là \textbf{tiền xử lý, huấn luyện, hiệu chỉnh và đánh giá hoàn toàn độc lập trên từng bộ dữ liệu}, tuyệt đối không gộp chung bản ghi hay ánh xạ cưỡng bức các cột có tên gần giống nhau.
+
+\begin{table}[htbp]
+\centering
+\caption{Tổng hợp quy mô và đặc tính cấu trúc của hai bộ dữ liệu thực nghiệm}
+\label{tab:2.3}
+\small
+\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.34\textwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Tiêu chí đối chiếu} & \textbf{Give Me Some Credit} & \textbf{Home Credit Default Risk} \\
+\midrule
+Số hồ sơ có nhãn & $150.000$ & $307.511$ \\
+Số hồ sơ tập thi không công bố nhãn & $101.503$ & $48.744$ \\
+Cấu trúc lưu trữ gốc & $1$ bảng phẳng duy nhất & $1$ bảng chính + $6$ bảng lịch sử quan hệ (\code{0..n}) \\
+Số đặc trưng gốc tại bảng chính & $10$ (toàn bộ là biến số) & $120$ (hỗn hợp biến số và biến phân loại) \\
+Biến mục tiêu & \code{SeriousDlqin2yrs} & \code{TARGET} \\
+Số lượng hồ sơ lớp dương ($y = 1$) & $10.026$ & $24.825$ \\
+Tỷ lệ lớp dương toàn tập có nhãn & $6{,}6840\%$ & $8{,}0729\%$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Phân tích khám phá dữ liệu (EDA)}
+
+Để tuân thủ chặt chẽ nguyên tắc chống rò rỉ dữ liệu ngay từ bước khảo sát, chỉ có bảng kiểm kê kích thước nguồn ở Mục~2.1 được đếm trên toàn bộ tệp gốc; toàn bộ các phân tích phân bố theo nhãn, thống kê tỷ lệ khuyết thiếu, phát hiện giá trị dị biệt và kiểm tra tương quan dưới đây đều được thực hiện \textbf{chỉ trên tập huấn luyện nội bộ (\code{Train})} ($89.998$ hồ sơ đối với \textit{Give Me Some Credit} và $184.506$ hồ sơ đối với \textit{Home Credit Default Risk}, tái tạo khớp tuyệt đối theo danh sách khóa ID với bước chia tập ở Mục~2.3.1, \code{random\_state = 42}), tuyệt đối không sử dụng thông tin từ tập \textit{Validation} hay \textit{Test} để định hướng tiền xử lý.
+
+\subsection{Phân tích mức độ mất cân bằng lớp}
+
+Hình~\ref{fig:2.2} trực quan hóa quy mô tuyệt đối và tỷ trọng của hai lớp nhãn trên tập \textit{Train} của cả hai bộ dữ liệu:
+\begin{itemize}
+  \item Trên tập \textit{Train} của \textit{Give Me Some Credit} ($89.998$ hồ sơ), lớp trả nợ bình thường ($y = 0$) chiếm \textbf{$83.983$ hồ sơ} ($93{,}3165\%$), trong khi lớp quá hạn nghiêm trọng ($y = 1$) chỉ có \textbf{$6.015$ hồ sơ} ($6{,}6835\%$), tương ứng tỷ lệ mất cân bằng xấp xỉ \textbf{$13{,}96 : 1$}.
+  \item Trên tập \textit{Train} của \textit{Home Credit Default Risk} ($184.506$ hồ sơ), lớp trả nợ bình thường ($y = 0$) gồm \textbf{$169.611$ hồ sơ} ($91{,}9271\%$) và lớp gặp khó khăn thanh toán ($y = 1$) gồm \textbf{$14.895$ hồ sơ} ($8{,}0729\%$), tương ứng tỷ lệ mất cân bằng xấp xỉ \textbf{$11{,}39 : 1$}.
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{reports/eda/figures/hinh_3_2.png}
+\caption{So sánh số lượng và tỷ lệ hồ sơ lớp 0 (không vỡ nợ) và lớp 1 (vỡ nợ) trong tập Train của hai bộ dữ liệu.}
+\label{fig:2.2}
+\end{figure}
+
+Sự chênh lệch hơn một bậc độ lớn giữa hai lớp xác nhận nhận định lý thuyết tại Chương~1: nếu tối ưu hóa mô hình không có cơ chế cân bằng trọng số hoặc chỉ cắt quyết định ở ngưỡng mặc định $\tau = 0{,}5$, bộ phân loại sẽ nghiêng mạnh về dự đoán lớp $0$ và bỏ sót phần lớn khách hàng rủi ro thực sự.
+
+\subsection{Phân tích dữ liệu khuyết thiếu và độ phủ lịch sử đa bảng}
+
+Khảo sát tình trạng khuyết thiếu (\code{NaN}) trên dữ liệu gốc của tập \textit{Train} cho thấy quy mô và bản chất khuyết rất khác biệt giữa hai bộ dữ liệu (Bảng~\ref{tab:2.4}):
+
+\begin{itemize}
+  \item \textbf{Trên Give Me Some Credit:} Trong tổng số $899.980$ ô đặc trưng gốc của tập \textit{Train} ($89.998 \times 10$), có \textbf{$20.328$ ô bị khuyết} (chiếm $2{,}26\%$), tập trung duy nhất ở hai thuộc tính: \code{MonthlyIncome} thiếu \textbf{$17.944$ hồ sơ} (\textbf{$19{,}94\%$}) và \code{NumberOfDependents} thiếu \textbf{$2.384$ hồ sơ} (\textbf{$2{,}65\%$}); tám thuộc tính còn lại đầy đủ $100\%$. Đáng chú ý, nhóm hồ sơ khuyết \code{MonthlyIncome} trên tập \textit{Train} có tỷ lệ vỡ nợ thực tế là \textbf{$5{,}44\%$}, thấp hơn mức \textbf{$6{,}99\%$} của nhóm có kê khai thu nhập. Sự khác biệt này chứng tỏ trạng thái ``không ghi nhận thu nhập'' không hoàn toàn ngẫu nhiên và cần được bảo toàn thông qua biến chỉ báo thiếu hoặc giỏ \code{Missing} riêng khi mã hóa WoE.
+  \item \textbf{Trên Home Credit Default Risk:} Trong tổng số $22.140.720$ ô đặc trưng của bảng hồ sơ chính trên tập \textit{Train} ($184.506 \times 120$), có tới \textbf{$5.482.226$ ô bị khuyết} (chiếm \textbf{$24{,}76\%$}). Như minh họa trên Hình~\ref{fig:2.3}, nhóm $12$ thuộc tính thiếu nhiều nhất (đứng đầu là \code{COMMONAREA\_AVG} thiếu tới $128.797$ hồ sơ, tương ứng \textbf{$69{,}81\%$}) đều thuộc nhóm chỉ số kỹ thuật mô tả diện tích khu vực chung, tầng hầm, thang máy, lối vào của tòa nhà chung cư --- vốn tự nhiên không tồn tại đối với khách hàng ở nhà riêng hoặc vùng nông thôn. Ngoài nhóm biến bất động sản, sự khuyết thiếu còn xuất hiện đậm nét ở các biến cốt lõi về nghề nghiệp và điểm tín dụng ngoại sinh: \code{EXT\_SOURCE\_1} thiếu \textbf{$56{,}29\%$} ($103.858$ hồ sơ), \code{OCCUPATION\_TYPE} thiếu \textbf{$31{,}33\%$} ($57.810$ hồ sơ), \code{EXT\_SOURCE\_3} thiếu \textbf{$19{,}84\%$} ($36.598$ hồ sơ) và \code{EXT\_SOURCE\_2} thiếu \textbf{$0{,}21\%$} ($391$ hồ sơ). Riêng với \code{EXT\_SOURCE\_3}, tỷ lệ khuyết trong nhóm vỡ nợ (\code{TARGET = 1}) là \textbf{$22{,}80\%$} ($3.396 / 14.895$), cao hơn rõ rệt so với mức \textbf{$19{,}58\%$} ($33.202 / 169.611$) của nhóm trả nợ tốt (\code{TARGET = 0}), phản ánh thực tế rằng khách hàng chưa từng được chấm điểm tại hệ thống thông tin tín dụng bên ngoài tiềm ẩn rủi ro cao hơn.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{Thống kê các thuộc tính khuyết thiếu tiêu biểu trên tập \textit{Train} của hai bộ dữ liệu}
+\label{tab:2.4}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.23\textwidth}r r >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Bộ dữ liệu} & \textbf{Tên thuộc tính} & \textbf{Số khuyết} & \textbf{Tỷ lệ (\%)} & \textbf{Ghi chú nghiệp vụ} \\
+\midrule
+\textit{Give Me Some Credit} & \code{MonthlyIncome} & $17.944$ & $19{,}94$ & Gắn liền với sự biến dạng của cột \code{DebtRatio} \\
+\textit{Give Me Some Credit} & \code{NumberOfDependents} & $2.384$ & $2{,}65$ & Biến đếm quy mô gia đình \\
+\midrule
+\textit{Home Credit} (bảng chính) & \code{COMMONAREA\_AVG} & $128.797$ & $69{,}81$ & Đại diện cụm $>40$ biến kiến trúc tòa nhà thiếu $\sim 50\%$--$70\%$ \\
+\textit{Home Credit} (bảng chính) & \code{EXT\_SOURCE\_1} & $103.858$ & $56{,}29$ & Điểm chấm ngoại sinh thứ nhất \\
+\textit{Home Credit} (bảng chính) & \code{OCCUPATION\_TYPE} & $57.810$ & $31{,}33$ & Liên quan chặt đến nhóm không đi làm / hưu trí \\
+\textit{Home Credit} (bảng chính) & \code{EXT\_SOURCE\_3} & $36.598$ & $19{,}84$ & Tỷ lệ thiếu cao hơn ở lớp vỡ nợ ($22{,}80\%$ so với $19{,}58\%$) \\
+\textit{Home Credit} (bảng chính) & \code{EXT\_SOURCE\_2} & $391$ & $0{,}21$ & Điểm ngoại sinh có độ phủ đầy đủ nhất \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{reports/eda/figures/hinh_3_4.png}
+\caption{Mười hai thuộc tính có tỷ lệ bản ghi khuyết thiếu cao nhất trong bảng \code{application\_train.csv} trên tập Train của Home Credit Default Risk.}
+\label{fig:2.3}
+\end{figure}
+
+Bên cạnh sự khuyết thiếu ngay trên bảng chính, việc kết nối sang $6$ bảng lịch sử của \textit{Home Credit} (sau khi lọc đúng các sự kiện phát sinh trước thời điểm nộp hồ sơ vay hiện tại) cũng tạo ra các khoảng trống tự nhiên tùy theo lịch sử giao dịch của từng người vay. Bảng~\ref{tab:2.5} thống kê tỷ lệ hồ sơ trong tập \textit{Train} ($184.506$ khách hàng) thực sự có dữ liệu ở từng nguồn lịch sử. Có thể thấy gần $95\%$ khách hàng từng có hồ sơ đăng ký vay, hợp đồng mua trả góp và lịch sử trả góp cũ tại Home Credit, $85{,}72\%$ từng có khoản vay ghi nhận trên hệ thống \code{bureau.csv}, nhưng chỉ có \textbf{$29{,}40\%$} có chi tiết trạng thái tháng trong \code{bureau\_balance.csv} và \textbf{$28{,}31\%$} từng sử dụng sản phẩm thẻ tín dụng (\code{credit\_card\_balance.csv}). Do đó, khi tổng hợp đặc trưng đa bảng sang cấp độ khách hàng \code{SK\_ID\_CURR}, tổng số ô khuyết của tập \textit{Train} trên ma trận đặc trưng mở rộng tăng lên $6.861.544$ ô, đòi hỏi phải tách bạch rõ giữa trường hợp ``số lần/số hợp đồng bằng $0$ do chưa từng sử dụng sản phẩm'' với các biến tỷ số ``không xác định (\code{NaN}) do mẫu số bằng $0$''.
+
+\begin{table}[htbp]
+\centering
+\caption{Độ phủ dữ liệu của 6 bảng lịch sử trên tập \textit{Train} ($184.506$ hồ sơ) của \textit{Home Credit Default Risk}}
+\label{tab:2.5}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X r r@{}}
+\toprule
+\textbf{Bảng dữ liệu lịch sử} & \textbf{Số khách hàng tập \textit{Train} có bản ghi hợp lệ} & \textbf{Tỷ lệ hiện diện trên tập \textit{Train} (\%)} \\
+\midrule
+\code{installments\_payments.csv} & $174.996$ & $94{,}85$ \\
+\code{previous\_application.csv} & $174.636$ & $94{,}65$ \\
+\code{POS\_CASH\_balance.csv} & $173.672$ & $94{,}13$ \\
+\code{bureau.csv} & $158.164$ & $85{,}72$ \\
+\code{bureau\_balance.csv} & $54.242$ & $29{,}40$ \\
+\code{credit\_card\_balance.csv} & $52.231$ & $28{,}31$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Phân tích giá trị ngoại lai và mã quy ước đặc biệt}
+
+Kiểm tra miền giá trị vật lý và phân vị cực trị phát hiện nhiều giá trị bất thường mang bản chất rất khác nhau, nếu đưa thẳng vào mô hình tuyến tính hoặc mạng nơ-ron sẽ gây sai lệch nghiêm trọng:
+
+\begin{enumerate}
+  \item \textbf{Mã quy ước \code{96} và \code{98} trong các biến đếm trễ hạn của \textit{Give Me Some Credit}:} Trong ba cột \code{NumberOfTime30-59DaysPastDueNotWorse}, \code{60-89DaysPastDueNotWorse} và \code{90DaysLate}, bên cạnh các số đếm thực tế nhỏ ($0, 1, 2, \dots$), dữ liệu xuất hiện hai giá trị nguyên nhảy vọt là \code{96} và \code{98} tại \textbf{$269$ hồ sơ} trên toàn tập có nhãn, trong đó có \textbf{$138$ hồ sơ} nằm trong tập \textit{Train}. Về mặt thời gian, một khách hàng không thể phát sinh $96$ hay $98$ kỳ trễ hạn $30$--$90$ ngày chỉ trong khoảng quan sát $2$ năm; đây là các mã quy ước đặc biệt (\textit{sentinel codes}, thường biểu thị trạng thái từ chối tiết lộ/xóa nợ hoặc mã hệ thống khác). Tuy nhiên, khảo sát nhãn trên tập \textit{Train} cho thấy nhóm $138$ hồ sơ mang mã \code{96/98} có tỷ lệ vỡ nợ lên tới \textbf{$59{,}42\%$} (gấp gần $9$ lần mức trung bình $6{,}68\%$). Vì vậy, không thể để nguyên con số \code{96, 98} như biến lượng số liên tục, nhưng cũng tuyệt đối không được xóa bỏ thông tin này mà phải tách riêng thành một biến cờ nhị phân trước khi che khuyết giá trị đếm gốc.
+  \item \textbf{Ngoại lai cực đoan ở các biến tỷ số và lỗi nhập liệu tuổi trong \textit{Give Me Some Credit}:}
+  \begin{itemize}
+    \item Biến \code{RevolvingUtilizationOfUnsecuredLines} theo định nghĩa thông thường nằm trong đoạn $[0, 1]$, nhưng trên tập \textit{Train} có giá trị cực đại lên tới \textbf{$50.708{,}0$}. Khung bên phải của Hình~\ref{fig:2.4} chỉ ra rằng hiện tượng vượt hạn mức (\code{utilization > 1}) không phải nhiễu ngẫu nhiên thuần túy: chỉ có \textbf{$1{,}48\%$} hồ sơ lớp $0$ có tỷ lệ sử dụng lớn hơn $1$, trong khi ở lớp vỡ nợ ($y = 1$) tỷ lệ này vọt lên tới \textbf{$12{,}09\%$}.
+    \item Biến \code{DebtRatio} trên tập \textit{Train} có trung vị hợp lý là $0{,}3678$ nhưng cực đại lên tới \textbf{$329.664{,}0$}. Nguyên nhân đến từ cách ghi nhận dữ liệu nguồn: khi \code{MonthlyIncome} bị khuyết hoặc bằng $0$, hệ thống đã chia nghĩa vụ nợ tuyệt đối hàng tháng cho mẫu số quy ước $1$, biến tỷ số tương đối thành số tiền nợ tuyệt đối hàng nghìn đô-la.
+    \item Biến \code{age} trên toàn bộ $150.000$ hồ sơ có đúng \textbf{$1$ bản ghi mang giá trị phi lý \code{age = 0}} ($0$ bản ghi trong tập \textit{Train}, rơi vào phần dữ liệu kiểm định/kiểm thử), khẳng định sự cần thiết của quy tắc kiểm tra miền hợp lệ tổng quát (\code{age > 0}) trong quy trình tiền xử lý.
+  \end{itemize}
+  \item \textbf{Giá trị quy ước \code{DAYS\_EMPLOYED = 365243} và mã \code{"XNA"} trong \textit{Home Credit Default Risk}:}
+  \begin{itemize}
+    \item Trong \code{application\_train.csv}, các cột thời gian đều ghi nhận bằng số ngày âm tính lùi về trước ngày nộp đơn (ví dụ \code{DAYS\_BIRTH < 0}), nhưng cột thâm niên làm việc hiện tại \code{DAYS\_EMPLOYED} lại chứa giá trị dương cố định \textbf{\code{365243}} (tương đương hơn $1.000$ năm trong tương lai) ở \textbf{$55.374$ hồ sơ} toàn tập và \textbf{$33.122$ hồ sơ} trên tập \textit{Train} (chiếm \textbf{$17{,}95\%$}). Đối chiếu chéo trên tập \textit{Train} cho thấy toàn bộ $33.122$ hồ sơ này khớp với nhóm khách hàng có \code{ORGANIZATION\_TYPE = "XNA"} (chủ yếu là người nghỉ hưu hoặc hưởng trợ cấp xã hội không có đơn vị sử dụng lao động hiện tại), với tỷ lệ vỡ nợ chỉ \textbf{$5{,}41\%$} so với \textbf{$8{,}66\%$} ở nhóm có số ngày làm việc âm bình thường. Nếu không chuyển giá trị dương \code{365243} về \code{NaN}, mọi phép tính trung bình, chuẩn hóa hay hồi quy tuyến tính trên thâm niên làm việc đều bị phá hỏng hoàn toàn.
+    \item Ngoài \code{ORGANIZATION\_TYPE}, chuỗi ký tự \code{"XNA"} còn xuất hiện ở biến giới tính \code{CODE\_GENDER} tại \textbf{$4$ hồ sơ} trên toàn tập ($1$ hồ sơ trên tập \textit{Train}), cần được chuẩn hóa đồng nhất về giá trị khuyết \code{NaN}. Các biến tiền tệ như \code{AMT\_INCOME\_TOTAL} cũng thể hiện phân phối lệch phải rất mạnh (trung vị trên tập \textit{Train} là $148.500{,}0$ nhưng giá trị cực đại lên tới $18.000.090{,}0$, gấp hơn $121$ lần trung vị).
+  \end{itemize}
+\end{enumerate}
+
+\subsection{Phân bố đặc trưng theo nhãn mục tiêu và cấu trúc tương quan}
+
+Sự tách biệt phân phối của các đặc trưng tiêu biểu theo hai lớp nhãn trên tập \textit{Train} được minh họa tại Hình~\ref{fig:2.4} và Hình~\ref{fig:2.5}:
+
+\begin{itemize}
+  \item \textbf{Trên Give Me Some Credit (Hình~\ref{fig:2.4}):} Trong đoạn $[0, 1]$, mật độ xác suất của \code{RevolvingUtilizationOfUnsecuredLines} ở lớp không vỡ nợ ($y = 0$) tập trung dày đặc sát mốc $0$ (trung vị \textbf{$0{,}1334$}) rồi giảm đơn điệu, trái ngược hẳn với lớp vỡ nợ ($y = 1$) có mật độ dâng cao dần về sát ngưỡng cạn kiệt hạn mức $1{,}0$ (trung vị \textbf{$0{,}8433$}) kèm $12{,}09\%$ hồ sơ vượt ngưỡng $1$. Theo chiều nhân khẩu học, nhóm khách hàng vỡ nợ trên tập \textit{Train} cũng trẻ hơn đáng kể so với nhóm trả nợ tốt (tuổi trung vị \textbf{$46{,}0$ tuổi} ở lớp $1$ so với \textbf{$52{,}0$ tuổi} ở lớp $0$).
+  \item \textbf{Trên Home Credit Default Risk (Hình~\ref{fig:2.5}):} Điểm đánh giá ngoại sinh \code{EXT\_SOURCE\_3} thể hiện năng lực phân tách đơn biến rất rõ nét: phân phối của lớp trả nợ tốt ($y = 0$) lệch sang vùng điểm cao với trung vị \textbf{$0{,}5460$}, trong khi phân phối của lớp vỡ nợ ($y = 1$) dịch mạnh về vùng điểm thấp với trung vị chỉ còn \textbf{$0{,}3791$}. Xu hướng rủi ro giảm dần theo độ tuổi cũng lặp lại nhất quán trên bộ dữ liệu thứ hai này, với tuổi trung vị trên tập \textit{Train} đạt \textbf{$43{,}45$ tuổi} ở lớp $0$ so với \textbf{$39{,}06$ tuổi} ở lớp $1$.
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{reports/eda/figures/hinh_3_3.png}
+\caption{Phân bố mật độ của \code{RevolvingUtilizationOfUnsecuredLines} trong đoạn $[0, 1]$ (trái) và tỷ lệ hồ sơ vượt ngưỡng $1$ (phải) theo nhãn trên tập Train của Give Me Some Credit.}
+\label{fig:2.4}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{reports/eda/figures/hinh_3_5.png}
+\caption{Phân bố mật độ của điểm ngoại sinh \code{EXT\_SOURCE\_3} (trên các bản ghi có giá trị quan sát) theo nhãn trên tập Train của Home Credit Default Risk.}
+\label{fig:2.5}
+\end{figure}
+
+Phân tích tương quan tuyến tính Pearson trên tập \textit{Train} làm sáng tỏ hai hiện tượng quan trọng định hướng trực tiếp cho thiết kế mô hình ở Chương~3:
+\begin{enumerate}
+  \item \textbf{Tương quan giả tạo do mã đặc biệt trên \textit{Give Me Some Credit}:} Khi tính trực tiếp trên dữ liệu thô tập \textit{Train}, hệ số tương quan Pearson giữa hai cột \code{NumberOfTime60-89DaysPastDueNotWorse} và \code{NumberOfTimes90DaysLate} cao bất thường ở mức \textbf{$r = 0{,}9915$}, bởi các bản ghi mang mã \code{96} hoặc \code{98} luôn nhận đồng thời giá trị khổng lồ này ở cả ba cột trễ hạn. Ngay sau khi che các mã \code{96/98} về \code{NaN}, hệ số tương quan thực chất giữa hai khung trễ hạn này trên tập \textit{Train} giảm xuống chỉ còn \textbf{$r = 0{,}2913$} --- cho thấy chúng cung cấp hai nguồn tín hiệu rủi ro bổ sung cho nhau chứ không hề dư thừa.
+  \item \textbf{Đa cộng tuyến cấu trúc trên \textit{Home Credit Default Risk}:} Giữa số tiền cấp tín dụng \code{AMT\_CREDIT} và giá trị mặt hàng vay mua \code{AMT\_GOODS\_PRICE} trên tập \textit{Train} tồn tại tương quan tuyến tính rất chặt với \textbf{$r = 0{,}9870$} (cùng hàng loạt cụm biến diện tích tòa nhà có ba thống kê trung bình \code{\_AVG}, trung vị \code{\_MEDI} và yếu vị \code{\_MODE} gần như trùng nhau). Với mô hình cây như LightGBM, các biến tương quan cao chỉ chia sẻ độ lợi tách nút mà không làm suy biến dự đoán; nhưng với mô hình Hồi quy Logistic Scorecard, đây là nguồn gây bất ổn dấu hệ số hồi quy, đòi hỏi phải kiến tạo biến tỷ số tài chính (\code{credit\_goods\_ratio = AMT\_CREDIT / AMT\_GOODS\_PRICE}) kết hợp bước lọc tương quan cặp trên không gian WoE ($|r_{\text{WoE}}| < 0{,}80$) và kiểm soát $\text{VIF}$.
+\end{enumerate}
+
+\section{Làm sạch, biến đổi đặc trưng và chiến lược chia tập tránh rò rỉ dữ liệu}
+
+\subsection{Chiến lược phân chia Train / Validation / Test chống rò rỉ dữ liệu}
+
+Vì các tệp kiểm thử cuộc thi trên Kaggle (\code{cs-test.csv} và \code{application\_test.csv}) không công bố nhãn mục tiêu, toàn bộ dữ liệu có nhãn của mỗi bộ được chia thành ba tập độc lập theo tỷ lệ xấp xỉ \textbf{$60\%$ Huấn luyện (\textit{Train}) / $20\%$ Kiểm định (\textit{Validation}) / $20\%$ Kiểm thử nội bộ (\textit{Test})} với hạt giống ngẫu nhiên cố định \code{SEED = 42} trước khi thực hiện bất kỳ phép học tham số nào:
+
+\begin{itemize}
+  \item \textbf{Cơ chế chia phân tầng gom nhóm hồ sơ trùng trên \textit{Give Me Some Credit}:} Kiểm tra toàn bộ $150.000$ bản ghi của \code{cs-training.csv} phát hiện có \textbf{$1.000$ bản ghi} thuộc các cụm có giá trị trùng khớp tuyệt đối trên cả $10$ thuộc tính gốc (tạo ra $646$ bản ghi trùng dư). Nếu chia phân tầng ngẫu nhiên theo dòng thông thường, các bản ghi có vector đặc trưng giống hệt nhau có thể vừa nằm ở tập \textit{Train} vừa rơi sang tập \textit{Validation} hoặc \textit{Test}, gây rò rỉ bản sao giữa các tập. Để triệt tiêu nguy cơ này, quy trình tính mã băm trên bộ $10$ thuộc tính gốc và áp dụng \code{StratifiedGroupKFold} (\code{random\_state = 42}): bước một chia $5$ phần để tách $1$ phần làm tập \textit{Test} ($30.000$ hồ sơ), bước hai chia $4$ phần trên $120.000$ hồ sơ phát triển còn lại để tách tập \textit{Train} ($89.998$ hồ sơ) và tập \textit{Validation} ($30.002$ hồ sơ). Các kiểm định tự động xác nhận ba tập hoàn toàn rời nhau cả về khóa \code{row\_id} lẫn nhóm hồ sơ đặc trưng.
+  \item \textbf{Cơ chế chia phân tầng hai chặng trên \textit{Home Credit Default Risk}:} Sau khi kiểm tra tính duy nhất của khóa \code{SK\_ID\_CURR} và xác nhận không có sự chồng lấn ID giữa \code{application\_train.csv} với \code{application\_test.csv}, $307.511$ hồ sơ có nhãn được chia phân tầng theo \code{TARGET} bằng \code{train\_test\_split} (\code{random\_state = 42}): chặng đầu tách $20\%$ làm tập \textit{Test} ($61.503$ hồ sơ), chặng sau tách $25\%$ của $80\%$ còn lại làm tập \textit{Validation} ($61.502$ hồ sơ) và giữ $184.506$ hồ sơ cho tập \textit{Train}.
+\end{itemize}
+
+Bảng~\ref{tab:2.6} tổng hợp số lượng bản ghi, số ca vỡ nợ, tỷ lệ lớp dương và trọng số lớp cân bằng $\omega_c = \frac{N_{\text{train}}}{2 N_{\text{train}, c}}$ được ước lượng duy nhất từ tập \textit{Train}. Tỷ lệ lớp dương được bảo toàn đồng đều đến chữ số thập phân thứ hai xuyên suốt cả ba tập trên mỗi bộ dữ liệu.
+
+\begin{table}[htbp]
+\centering
+\caption{Thống kê phân chia các tập dữ liệu và trọng số lớp học từ tập \textit{Train} (\code{SEED = 42})}
+\label{tab:2.6}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.21\textwidth}r r r >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Bộ dữ liệu} & \textbf{Tập dữ liệu (\textit{Split})} & \textbf{Số hồ sơ} & \textbf{Số lớp $1$} & \textbf{Tỷ lệ (\%)} & \textbf{Trọng số lớp học trên \textit{Train} ($\omega_0 / \omega_1$)} \\
+\midrule
+\textit{Give Me Some Credit} & \code{Train} ($\approx 60\%$) & $89.998$ & $6.015$ & $6{,}6835$ & $\omega_0 = 0{,}5358$ ; $\omega_1 = 7{,}4811$ \\
+& \code{Validation} ($\approx 20\%$) & $30.002$ & $2.006$ & $6{,}6862$ & \textit{(Không gán trọng số khi đánh giá)} \\
+& \code{Test} nội bộ ($20\%$) & $30.000$ & $2.005$ & $6{,}6833$ & \textit{(Giữ nguyên phân bố gốc, khóa đến cuối)} \\
+& \code{Competition} (không nhãn) & $101.503$ & --- & --- & \textit{(Chỉ dùng xuất dự đoán, không tính độ đo)} \\
+\midrule
+\textit{Home Credit Default Risk} & \code{Train} ($60\%$) & $184.506$ & $14.895$ & $8{,}0729$ & $\omega_0 = 0{,}5439$ ; $\omega_1 = 6{,}1936$ \\
+& \code{Validation} ($20\%$) & $61.502$ & $4.965$ & $8{,}0729$ & \textit{(Không gán trọng số khi đánh giá)} \\
+& \code{Test} nội bộ ($20\%$) & $61.503$ & $4.965$ & $8{,}0728$ & \textit{(Giữ nguyên phân bố gốc, khóa đến cuối)} \\
+& \code{Competition} (không nhãn) & $48.744$ & --- & --- & \textit{(Chỉ dùng xuất dự đoán, không tính độ đo)} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Làm sạch dữ liệu và kiến tạo đặc trưng (Feature Engineering)}
+
+Các phép làm sạch theo quy tắc miền xác định (\textit{deterministic domain rules} --- không học tham số thống kê giữa các dòng) và phép kiến tạo đặc trưng nghiệp vụ được thiết kế riêng cho từng bộ dữ liệu:
+
+\subsubsection{a) Quy trình làm sạch và tạo đặc trưng cho Give Me Some Credit}
+
+Từ $10$ thuộc tính gốc, quy trình làm sạch và biến đổi đặc trưng thực hiện chuỗi chuẩn hóa logic và tạo biến dẫn xuất thành \textbf{$12$ đặc trưng cơ sở}:
+\begin{enumerate}
+  \item \textbf{Lọc miền giá trị hợp lệ:} Chuyển các giá trị $\pm\infty$ và mọi giá trị âm phi vật lý về \code{NaN}; áp đặt điều kiện \code{age > 0} (đưa trường hợp lỗi \code{age = 0} về \code{NaN}).
+  \item \textbf{Tách tín hiệu mã đặc biệt và tổng hợp trễ hạn:} Đánh dấu sự xuất hiện của mã \code{96} hoặc \code{98} ở bất kỳ cột nào trong ba cột quá hạn sang biến nhị phân mới \code{late\_special\_code} $\in \{0, 1\}$, sau đó thay thế các ô mang mã \code{96/98} trên ba cột gốc bằng \code{NaN}. Tiếp theo, tính tổng số lần trễ hạn thực tế trên cả ba khung kỳ hạn \code{late\_count\_total} (chỉ xác định khi cả ba cột đều có giá trị quan sát hợp lệ).
+  \item \textbf{Chuẩn hóa tỷ số tài chính:} Chỉ giữ lại giá trị tỷ lệ nợ trên thu nhập dưới tên mới \code{dti\_proxy} đối với những hồ sơ có \code{MonthlyIncome > 0} (các hồ sơ thiếu thu nhập hoặc thu nhập bằng $0$ được chuyển \code{dti\_proxy} thành \code{NaN} để loại bỏ hoàn toàn các con số nợ tuyệt đối hàng trăm nghìn làm nhiễu thang đo), đồng thời chuẩn hóa tên biến tỷ lệ sử dụng hạn mức thành \code{credit\_utilization}.
+\end{enumerate}
+
+\subsubsection{b) Quy trình làm sạch và tổng hợp đặc trưng đa bảng cho Home Credit Default Risk}
+
+Trên \textit{Home Credit Default Risk}, quy trình tiền xử lý kết hợp làm sạch bảng hồ sơ chính với tổng hợp đặc trưng từ toàn bộ $6$ bảng lịch sử (đọc theo từng khối để tối ưu bộ nhớ):
+\begin{enumerate}
+  \item \textbf{Làm sạch và tạo tỷ số tài chính trên bảng hồ sơ chính:}
+  \begin{itemize}
+    \item Chuyển toàn bộ các giá trị dương bất thường của \code{DAYS\_EMPLOYED} (bao gồm mã \code{365243}) về \code{NaN}; thay mã chuỗi \code{"XNA"} tại \code{CODE\_GENDER} và \code{ORGANIZATION\_TYPE} bằng \code{NaN}.
+    \item Quy đổi hai biến ngày âm \code{DAYS\_BIRTH} và \code{DAYS\_EMPLOYED} sang đơn vị năm dương dễ diễn giải là \code{age\_years} và \code{employment\_years} (chia cho $365{,}25$ và bỏ hai cột gốc, còn lại $118$ cột gốc).
+    \item Kiến tạo $4$ tỷ số đánh giá sức chịu đựng tài chính (chỉ thực hiện phép chia khi mẫu số dương, ngược lại gán \code{NaN}): tỷ lệ vốn vay trên thu nhập \code{credit\_income\_ratio} (\code{AMT\_CREDIT / AMT\_INCOME\_TOTAL}), tỷ lệ khoản trả góp định kỳ trên thu nhập \code{annuity\_income\_ratio} (\code{AMT\_ANNUITY / AMT\_INCOME\_TOTAL}), tỷ lệ vốn vay trên giá trị hàng hóa \code{credit\_goods\_ratio} (\code{AMT\_CREDIT / AMT\_GOODS\_PRICE}) và thu nhập bình quân đầu người trong hộ \code{income\_per\_family\_member} (\code{AMT\_INCOME\_TOTAL / CNT\_FAM\_MEMBERS}).
+  \end{itemize}
+  \item \textbf{Tổng hợp đa bảng chống rò rỉ thời gian (\textit{Temporal-safe Multi-table Aggregation}):}
+  \begin{itemize}
+    \item Để đảm bảo không một sự kiện nào xảy ra sau thời điểm khách hàng nộp đơn vay hiện tại (mốc thời gian $0$) lọt vào vector đặc trưng, mọi bảng phụ đều được lọc chặt theo dấu thời gian âm trước khi gom nhóm theo \code{SK\_ID\_CURR}: \code{DAYS\_CREDIT < 0} và \code{DAYS\_CREDIT\_UPDATE <= 0} trên \code{bureau.csv}; \code{MONTHS\_BALANCE < 0} trên \code{bureau\_balance.csv}, \code{POS\_CASH\_balance.csv} và \code{credit\_card\_balance.csv}; \code{DAYS\_DECISION < 0} trên \code{previous\_application.csv}; \code{DAYS\_ENTRY\_PAYMENT < 0} và \code{DAYS\_INSTALMENT < 0} trên \code{installments\_payments.csv}. Mọi phép tổng hợp dưới đây chỉ cộng gộp dọc theo các dòng lịch sử thuộc về từng mã \code{SK\_ID\_CURR} riêng lẻ (ghép \code{one\_to\_one} với bảng hồ sơ), không chia sẻ bất kỳ tham số thống kê nào giữa các khách hàng khác nhau.
+    \item Tổng cộng \textbf{$29$ đặc trưng lịch sử} được trích xuất từ $6$ bảng:
+    \begin{itemize}
+      \item Từ \code{bureau.csv} ($7$ biến): tổng số khoản vay cũ \code{bureau\_loans}, số khoản vay đang hoạt động \code{bureau\_active\_loans}, số ngày quá hạn lớn nhất \code{bureau\_days\_overdue\_max}, tổng hạn mức \code{bureau\_AMT\_CREDIT\_SUM}, tổng dư nợ \code{bureau\_AMT\_CREDIT\_SUM\_DEBT}, tổng nợ quá hạn \code{bureau\_AMT\_CREDIT\_SUM\_OVERDUE} và tỷ lệ dư nợ trên tổng tín dụng \code{bureau\_debt\_to\_credit}.
+      \item Từ \code{bureau\_balance.csv} ($3$ biến, qua ánh xạ \code{SK\_ID\_BUREAU} $\to$ \code{SK\_ID\_CURR} trên các tháng có mã trạng thái thuộc \code{0--5, C}): tổng số tháng theo dõi \code{bureau\_balance\_months}, số tháng trễ hạn (\code{STATUS} thuộc \code{1--5}) \code{bureau\_balance\_late\_months} và tỷ lệ tháng trễ hạn \code{bureau\_balance\_late\_rate}.
+      \item Từ \code{previous\_application.csv} ($4$ biến): tổng số đơn đăng ký cũ \code{previous\_applications}, số đơn được duyệt \code{previous\_approved}, số đơn bị từ chối \code{previous\_refused} và tỷ lệ bị từ chối \code{previous\_refused\_rate}.
+      \item Từ \code{installments\_payments.csv} ($4$ biến, với số ngày trả trễ mỗi kỳ $\text{DPD} = \max(\text{DAYS\_ENTRY\_PAYMENT} - \text{DAYS\_INSTALMENT}, 0)$): tổng số dòng thanh toán \code{installments\_payment\_rows}, số kỳ trả trễ \code{installments\_late\_rows}, số ngày trễ tối đa \code{installments\_days\_late\_max} và tỷ lệ kỳ trả trễ \code{installments\_late\_rate}.
+      \item Từ \code{POS\_CASH\_balance.csv} ($4$ biến): số tháng quan sát \code{pos\_months}, số tháng có \code{SK\_DPD > 0} (\code{pos\_late\_months}), số ngày quá hạn cao nhất \code{pos\_days\_late\_max} và tỷ lệ tháng quá hạn \code{pos\_late\_rate}.
+      \item Từ \code{credit\_card\_balance.csv} ($7$ biến): số tháng sao kê \code{card\_months}, số tháng quá hạn \code{card\_late\_months}, số ngày quá hạn cao nhất \code{card\_days\_late\_max}, tổng dư nợ thẻ \code{card\_balance\_sum}, tổng hạn mức thực tế \code{card\_limit\_sum}, tỷ lệ sử dụng thẻ \code{card\_utilization} và tỷ lệ tháng quá hạn thẻ \code{card\_late\_rate}.
+    \end{itemize}
+    \item Cuối cùng, đối với $6$ biến đếm gốc đại diện cho sự hiện diện dữ liệu ở $6$ bảng phụ (\code{bureau\_loans}, \code{bureau\_balance\_months}, \code{previous\_applications}, \code{installments\_payment\_rows}, \code{pos\_months}, \code{card\_months}), hệ thống sinh thêm \textbf{$6$ biến cờ nhị phân \code{*\_available}} $\in \{0, 1\}$ trước khi điền $0$ cho các khách hàng không có dòng lịch sử tương ứng, trong khi giữ nguyên \code{NaN} ở các biến tỷ số/cực đại không xác định. Kết quả thu được tập đặc trưng hợp nhất gồm đúng \textbf{$118 + 6 + 29 + 6 = 159$ thuộc tính} ($143$ thuộc tính số và $16$ thuộc tính phân loại).
+  \end{itemize}
+\end{enumerate}
+
+\subsection{Thiết kế ba hệ biểu diễn đầu vào theo họ mô hình}
+
+Từ các tập đã chia tách ở Mục~2.3.1, quy trình tiền xử lý được \textbf{khớp duy nhất trên tập \code{Train}}, lưu toàn bộ tham số đã học (ngưỡng cắt ngoại lai, phân giỏ WoE, giá trị điền khuyết), rồi áp dụng cố định sang cả bốn tập \code{Train}, \code{Validation}, \code{Test} và \code{Competition} để xuất ra ba dạng biểu diễn dữ liệu tương thích với từng họ thuật toán:
+
+\begin{enumerate}
+  \item \textbf{Hệ biểu diễn gốc / đặc trưng tổng hợp trước điền khuyết ($10$ cột ở GMSC; $159$ cột ở Home Credit):} Bảo toàn nguyên trạng các giá trị \code{NaN} tự nhiên và các biến phân loại gốc. Đây là đầu vào bắt buộc cho quy trình kiểm định chéo \textit{Fold-safe WoE} ở Chương~3 (nơi mọi ngưỡng cắt ngoại lai, phân giỏ và giá trị WoE phải được ước lượng lại từ đầu bên trong từng fold huấn luyện).
+  \item \textbf{Hệ biểu diễn số hóa đầy đủ không khuyết ($19$ cột ở GMSC; $356$ cột ở Home Credit):}
+  \begin{itemize}
+    \item \textit{Cắt ngưỡng ngoại lai (Winsorization học trên \code{Train}):} Trên \textit{Give Me Some Credit}, $10$ biến số có đuôi lệch phải được chặn trần tại phân vị thứ $99\%$ của tập \textit{Train} (ví dụ trần \code{MonthlyIncome} là $25.000{,}0$, trần \code{credit\_utilization} là $1{,}0883$, trần \code{dti\_proxy} là $2{,}9295$, trần \code{late\_count\_total} là $5{,}0$). Trên \textit{Home Credit}, mọi biến số liên tục có trên $10$ giá trị phân biệt được chặn hai đầu theo cặp phân vị $[1\%, 99\%]$ của tập \textit{Train}.
+    \item \textit{Điền khuyết kèm cờ báo thiếu:} Các ô số bị khuyết được điền bằng \textbf{trung vị tập \code{Train}} (sau khi cắt ngưỡng), đồng thời ghép thêm các cột nhị phân \code{*\_missing} cho mọi biến số có phát sinh khuyết trên tập \textit{Train} ($7$ cột cờ ở GMSC nâng tổng số chiều từ $12$ lên \textbf{$19$ cột}; $88$ cột cờ ở Home Credit).
+    \item \textit{Mã hóa biến phân loại an toàn với hạng mục hiếm (trên Home Credit):} Với mỗi biến trong $16$ biến phân loại, chỉ các hạng mục xuất hiện từ $\max(25, \, 0{,}005 \times N_{\text{train}}) = 923$ hồ sơ trở lên trên tập \textit{Train} mới được giữ làm danh mục chính; các hạng mục thưa hơn hoặc hạng mục lạ xuất hiện ở tập \textit{Validation/Test} được gom chung vào cột \code{<other>}, còn giá trị thiếu được tách thành cột \code{<missing>}, sinh ra $125$ cột chỉ báo one-hot. Ghép $143$ biến số đã điền trung vị, $88$ cờ báo thiếu và $125$ cột one-hot tạo thành ma trận số hữu hạn tuyệt đối gồm \textbf{$356$ đặc trưng}, phục vụ huấn luyện LightGBM và chuẩn hóa đầu vào cho mạng học sâu TabNet.
+  \end{itemize}
+  \item \textbf{Hệ biểu diễn mã hóa Weight of Evidence tham chiếu ($12$ cột ở GMSC; $159$ cột ở Home Credit):}
+  \begin{itemize}
+    \item Trên tập \textit{Train}, các biến số có trên $10$ giá trị phân biệt được chia tối đa $10$ giỏ theo các điểm cắt phân vị thập phân (\code{deciles}), các biến rời rạc ít giá trị được tách theo từng mức quan sát, kết hợp một giỏ riêng cho \code{Missing} (và giỏ \code{Other} cho hạng mục phân loại hiếm trên Home Credit), sau đó tính $\text{WoE}$ và $\text{IV}$ với hệ số làm trơn Laplace $\alpha = 0{,}5$ theo đúng Công thức~\eqref{eq:1.20}--\eqref{eq:1.21}.
+    \item Bảng~\ref{tab:2.7} liệt kê $6$ đặc trưng có chỉ số $\text{IV}$ tham chiếu cao nhất ước lượng trên toàn bộ tập \textit{Train} của mỗi bộ dữ liệu. Trên \textit{Give Me Some Credit}, năm biến phản ánh trực tiếp tần suất quá hạn và tỷ lệ sử dụng hạn mức đều đạt $\text{IV} > 0{,}60$ (cao nhất là \code{late\_count\_total} với $\text{IV} = 1{,}4909$ và \code{credit\_utilization} với $\text{IV} = 1{,}1281$); rà soát nghiệp vụ xác nhận đây là các biến quan sát trong $2$ năm quá khứ trước kỳ dự báo chứ không phải rò rỉ từ nhãn tương lai, lý giải vì sao khả năng phân tách tiềm năng trên bộ dữ liệu này rất cao. Ngược lại, trên \textit{Home Credit Default Risk}, biến mạnh nhất là \code{EXT\_SOURCE\_3} có $\text{IV} = 0{,}3350$, kế đến là \code{EXT\_SOURCE\_2} ($\text{IV} = 0{,}2985$), \code{EXT\_SOURCE\_1} ($\text{IV} = 0{,}1550$), thâm niên làm việc \code{employment\_years} ($\text{IV} = 0{,}1108$) và tỷ lệ nợ tại trung tâm tín dụng \code{bureau\_debt\_to\_credit} ($\text{IV} = 0{,}1039$), cho thấy sức mạnh dự báo phân tán trên sự kết hợp giữa nguồn điểm bên ngoài, sự ổn định nghề nghiệp và các đặc trưng tổng hợp lịch sử đa bảng.
+  \end{itemize}
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering
+\caption{Top 6 đặc trưng có giá trị thông tin ($\text{IV}$) tham chiếu cao nhất ước lượng trên tập \textit{Train} của từng bộ dữ liệu}
+\label{tab:2.7}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\textwidth}{@{}c >{\raggedright\arraybackslash}X r >{\raggedright\arraybackslash}X r@{}}
+\toprule
+\textbf{Hạng} & \textbf{Give Me Some Credit (12 biến cơ sở)} & $\text{IV}_{\text{train}}$ & \textbf{Home Credit Default Risk (159 biến)} & $\text{IV}_{\text{train}}$ \\
+\midrule
+1 & \code{late\_count\_total} & $1{,}4909$ & \code{EXT\_SOURCE\_3} & $0{,}3350$ \\
+2 & \code{credit\_utilization} & $1{,}1281$ & \code{EXT\_SOURCE\_2} & $0{,}2985$ \\
+3 & \code{NumberOfTimes90DaysLate} & $0{,}9223$ & \code{EXT\_SOURCE\_1} & $0{,}1550$ \\
+4 & \code{NumberOfTime30-59DaysPastDueNotWorse} & $0{,}7595$ & \code{employment\_years} & $0{,}1108$ \\
+5 & \code{NumberOfTime60-89DaysPastDueNotWorse} & $0{,}6153$ & \code{bureau\_debt\_to\_credit} & $0{,}1039$ \\
+6 & \code{age} & $0{,}2580$ & \code{AMT\_GOODS\_PRICE} & $0{,}0940$ \\
+\bottomrule
+\end{tabularx}
+\end{table}

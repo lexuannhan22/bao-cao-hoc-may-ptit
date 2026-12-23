@@ -1,0 +1,2 @@
+attribute,groups_n_ge_30,approval_rate_max_minus_min,tpr_max_minus_min,fpr_max_minus_min,precision_max_minus_min,brier_max_minus_min
+age_group,6,0.2035487103012792,0.2584639882410583,0.1595809092527299,0.09280774550484089,0.06558461465714793

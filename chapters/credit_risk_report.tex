@@ -1,0 +1,734 @@
+\clearpage
+
+\chapter*{LỜI CẢM ƠN}
+
+\phantomsection
+
+\addcontentsline{toc}{chapter}{LỜI CẢM ƠN}
+
+Trong quá trình thực hiện Bài tập lớn học phần Học máy với đề tài “Xây dựng và đánh giá mô hình dự đoán rủi ro tín dụng”, nhóm đã nhận được sự hướng dẫn, định hướng tận tình của giảng viên Nguyễn Xuân Đức. Những kiến thức nền tảng trên lớp cùng các góp ý chuyên môn của thầy đã giúp nhóm hoàn thiện quy trình nghiên cứu, thiết kế thực nghiệm và phân tích kết quả một cách bài bản.\par
+
+Nhóm xin gửi lời cảm ơn chân thành đến thầy Nguyễn Xuân Đức và các thầy cô Khoa Công nghệ Thông tin 1, Học viện Công nghệ Bưu chính Viễn thông đã tạo điều kiện thuận lợi cho quá trình học tập và nghiên cứu. Do thời gian và kinh nghiệm thực tế còn hạn chế, báo cáo khó tránh khỏi những thiếu sót; nhóm rất mong nhận được ý kiến đóng góp của thầy để hoàn thiện hơn.\par
+
+Nhóm thực hiện xin trân trọng cảm ơn!\par
+
+\clearpage
+
+\chapter*{PHÂN CÔNG NHIỆM VỤ CÁC THÀNH VIÊN TRONG NHÓM}
+
+\phantomsection
+
+\addcontentsline{toc}{chapter}{PHÂN CÔNG NHIỆM VỤ CÁC THÀNH VIÊN TRONG NHÓM}
+
+\begingroup
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.157\textwidth}>{\raggedright\arraybackslash}p{0.213\textwidth}>{\raggedright\arraybackslash}p{0.570\textwidth}@{}}
+\toprule
+\textbf{STT} & \textbf{Họ và tên} & \textbf{Nhiệm vụ}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{STT} & \textbf{Họ và tên} & \textbf{Nhiệm vụ}\\
+\midrule
+\endhead
+1 & Lê Xuân Nhân & Thu thập và khám phá dữ liệu (EDA), viết Chương 3; tìm hiểu và triển khai LightGBM, viết mục 2.2.2 và Chương 6 (Kết quả và đánh giá); tổng hợp và chuẩn hóa báo cáo.\\
+2 & Nguyễn Hữu Quân & Thu thập dữ liệu, viết Chương 1; xây dựng mô hình cơ sở WoE-Logistic Regression (Credit Scorecard), viết mục 2.2.1 và Chương 5 (Xây dựng mô hình và thiết lập thực nghiệm).\\
+3 & Vũ Minh Phước & Tiền xử lý dữ liệu và kỹ thuật đặc trưng, viết Chương 4; nghiên cứu và thử nghiệm TabNet, SHAP, hiệu chỉnh xác suất và phân tích công bằng, viết mục 2.2.3 và Chương 7 (Phân tích lỗi và diễn giải mô hình).\\
+\bottomrule
+\end{longtable}
+\endgroup
+
+
+\clearpage
+
+\chapter*{DANH MỤC CÁC KÝ HIỆU VÀ CHỮ VIẾT TẮT}
+
+\phantomsection
+
+\addcontentsline{toc}{chapter}{DANH MỤC CÁC KÝ HIỆU VÀ CHỮ VIẾT TẮT}
+
+\begingroup
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.213\textwidth}>{\raggedright\arraybackslash}p{0.364\textwidth}>{\raggedright\arraybackslash}p{0.364\textwidth}@{}}
+\toprule
+\textbf{Chữ viết tắt} & \textbf{Viết đầy đủ} & \textbf{Nghĩa tiếng Việt}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Chữ viết tắt} & \textbf{Viết đầy đủ} & \textbf{Nghĩa tiếng Việt}\\
+\midrule
+\endhead
+\textbf{AP} & Average Precision & Độ chính xác trung bình trên đường cong Precision-Recall\\
+\textbf{AUC} & Area Under the Curve & Diện tích dưới đường cong\\
+\textbf{BTL} & Bài tập lớn & Bài tập lớn\\
+\textbf{CV} & Cross-Validation & Kiểm định chéo\\
+\textbf{DTI} & Debt-to-Income & Tỷ lệ nợ trên thu nhập\\
+\textbf{EDA} & Exploratory Data Analysis & Phân tích khám phá dữ liệu\\
+\textbf{FN} & False Negative & Âm tính giả (bỏ sót hồ sơ rủi ro)\\
+\textbf{FP} & False Positive & Dương tính giả (cảnh báo nhầm hồ sơ tốt)\\
+\textbf{FPR} & False Positive Rate & Tỷ lệ dương tính giả\\
+\textbf{GBDT} & Gradient Boosting Decision Tree & Cây quyết định tăng cường độ dốc\\
+\textbf{IV} & Information Value & Giá trị thông tin\\
+\textbf{KS} & Kolmogorov-Smirnov & Thống kê Kolmogorov-Smirnov\\
+\textbf{ML} & Machine Learning & Học máy\\
+\textbf{PD} & Probability of Default & Xác suất vỡ nợ\\
+\textbf{PDO} & Points to Double the Odds & Số điểm để tỷ số odds tăng gấp đôi\\
+\textbf{PR-AUC} & Precision-Recall Area Under the Curve & Diện tích dưới đường cong Precision-Recall\\
+\textbf{PSI} & Population Stability Index & Chỉ số ổn định phân bố\\
+\textbf{ROC-AUC} & Receiver Operating Characteristic – Area Under the Curve & Diện tích dưới đường cong ROC\\
+\textbf{SHAP} & SHapley Additive exPlanations & Phương pháp giải thích đóng góp đặc trưng Shapley\\
+\textbf{SMOTE} & Synthetic Minority Over-sampling Technique & Kỹ thuật tạo mẫu tổng hợp cho lớp thiểu số\\
+\textbf{TN} & True Negative & Âm tính thật\\
+\textbf{TP} & True Positive & Dương tính thật\\
+\textbf{TPR} & True Positive Rate & Tỷ lệ dương tính thật (Recall)\\
+\textbf{WoE} & Weight of Evidence & Trọng số bằng chứng\\
+\bottomrule
+\end{longtable}
+\endgroup
+
+
+\clearpage
+
+\phantomsection
+
+\addcontentsline{toc}{chapter}{DANH MỤC CÁC BẢNG}
+
+\listoftables
+
+\clearpage
+
+\phantomsection
+
+\addcontentsline{toc}{chapter}{DANH MỤC CÁC HÌNH VẼ}
+
+\listoffigures
+
+\clearpage
+
+\phantomsection
+
+\addcontentsline{toc}{chapter}{MỤC LỤC}
+
+\tableofcontents
+
+\clearpage
+
+\pagenumbering{arabic}
+
+\chapter*{MỞ ĐẦU}
+
+\phantomsection
+
+\addcontentsline{toc}{chapter}{MỞ ĐẦU}
+
+\textbf{1. Lý do chọn đề tài:} Trong hoạt động tín dụng, việc dự báo sớm rủi ro chậm trả hoặc khó khăn thanh toán đóng vai trò then chốt giúp tổ chức tài chính kiểm soát tổn thất đồng thời duy trì khả năng tiếp cận vốn cho khách hàng tốt. Bài toán chấm điểm tín dụng đối mặt với nhiều thách thức thực tế như dữ liệu mất cân bằng mạnh, cấu trúc đa bảng phức tạp, yêu cầu cao về hiệu chỉnh xác suất và khả năng giải thích mô hình.\par
+
+\textbf{2. Mục đích và nhiệm vụ nghiên cứu:} Xây dựng, so sánh và đánh giá toàn diện các mô hình học máy dự đoán rủi ro tín dụng từ tuyến tính dễ diễn giải (Hồi quy Logistic kết hợp mã hóa Weight of Evidence), cây tăng cường (LightGBM) đến học sâu cho dữ liệu bảng (TabNet); kết hợp hiệu chỉnh xác suất, chọn ngưỡng theo chi phí giả định, phân tích lỗi và diễn giải mô hình bằng SHAP.\par
+
+\textbf{3. Đối tượng và phạm vi nghiên cứu:} Thực nghiệm độc lập trên hai bộ dữ liệu công khai trên Kaggle là Give Me Some Credit (150.000 hồ sơ có nhãn, một bảng) và Home Credit Default Risk (307.511 hồ sơ có nhãn ở bảng chính kèm 6 bảng lịch sử). Nghiên cứu phục vụ mục đích học thuật, không sử dụng trực tiếp cho quyết định cấp tín dụng thương mại.\par
+
+\textbf{4. Phương pháp nghiên cứu:} Tổng hợp lý thuyết chấm điểm tín dụng và học máy; phân tích khám phá dữ liệu (EDA) trên tập huấn luyện; xây dựng quy trình tiền xử lý, kỹ thuật đặc trưng và kiểm định chéo phân tầng (Stratified K-Fold) kiểm soát rò rỉ dữ liệu; đánh giá đa chiều bằng ROC-AUC, PR-AUC, KS, Gini, Brier score, log loss và phân tích sai số.\par
+
+\textbf{5. Kết cấu của báo cáo:} Ngoài phần Mở đầu, Tài liệu tham khảo và Phụ lục, báo cáo gồm 8 chương: Chương 1 trình bày tổng quan đề tài; Chương 2 nêu cơ sở lý thuyết và nghiên cứu liên quan; Chương 3 mô tả dữ liệu và kết quả EDA; Chương 4 trình bày tiền xử lý và kỹ thuật đặc trưng; Chương 5 mô tả thiết lập thực nghiệm; Chương 6 tổng hợp kết quả và đánh giá; Chương 7 phân tích lỗi và diễn giải mô hình; Chương 8 nêu kết luận và hướng phát triển.\par
+
+\chapter{TỔNG QUAN ĐỀ TÀI VÀ BÀI TOÁN RỦI RO TÍN DỤNG}
+
+\section{Bối cảnh: rủi ro tín dụng, nợ xấu và vai trò của chấm điểm tín dụng}
+
+Hoạt động cho vay luôn gắn với khả năng người vay trả nợ muộn hoặc không thực hiện đầy đủ nghĩa vụ thanh toán. Những trường hợp này có thể làm phát sinh tổn thất cho bên cho vay; ở chiều ngược lại, đánh giá rủi ro quá cao có thể khiến một người vay đủ khả năng trả nợ không được tiếp cận tín dụng. Nợ xấu là khái niệm dùng trong quản lý chất lượng tín dụng theo những tiêu chí phân loại cụ thể. Chậm trả, gặp khó khăn thanh toán và vỡ nợ là các sự kiện có liên quan, nhưng không thể dùng thay nhau nếu định nghĩa quan sát khác nhau.\par
+
+Chấm điểm tín dụng sử dụng dữ liệu lịch sử để ước lượng khả năng xảy ra một sự kiện rủi ro đối với hồ sơ mới. Kết quả thường được biểu diễn bằng xác suất hoặc điểm số, hỗ trợ sắp xếp hồ sơ theo mức rủi ro và lựa chọn những trường hợp cần xem xét kỹ hơn. Hướng dẫn của International Committee on Credit Reporting và World Bank Group nhấn mạnh vai trò của dữ liệu, phương pháp đánh giá và khả năng giải thích khi xây dựng hệ thống chấm điểm. Dự đoán từ mô hình chỉ là một căn cứ hỗ trợ phân tích; quyết định tín dụng thực tế còn phụ thuộc vào chính sách, quy trình kiểm soát và thông tin ngoài phạm vi dữ liệu nghiên cứu.\par
+
+Với dữ liệu tín dụng, nhóm khách hàng có sự kiện rủi ro thường ít hơn nhóm còn lại. Một mô hình có tỷ lệ dự đoán đúng cao vẫn có thể bỏ sót nhiều hồ sơ rủi ro nếu gần như luôn dự đoán lớp phổ biến. Vì thế, đánh giá phải xét cả khả năng phân biệt hai nhóm lẫn hệ quả của dự đoán sai ở mỗi nhóm. Nghiên cứu đặt các mô hình có mức độ diễn giải khác nhau trong cùng khung đánh giá để xem xét sự đánh đổi giữa chất lượng dự đoán và khả năng giải thích.\par
+
+\section{Phát biểu bài toán: phân loại nhị phân sự kiện rủi ro tín dụng}
+
+Đề tài xét bài toán phân loại nhị phân trên từng hồ sơ. Từ các đặc trưng đầu vào, mô hình ước lượng xác suất hồ sơ thuộc lớp có sự kiện rủi ro. Lớp dương được ký hiệu là Y=1, lớp còn lại là Y=0. Xác suất dự đoán dùng để xếp hạng rủi ro; khi cần phân loại hồ sơ, một ngưỡng quyết định được áp dụng cho xác suất đó. Hai bước ước lượng xác suất và chọn ngưỡng có mục đích khác nhau, nên được đánh giá riêng.\par
+
+Nghiên cứu sử dụng hai bộ dữ liệu công bố trên Kaggle. Trong Give Me Some Credit, nhãn SeriousDlqin2yrs chỉ tình trạng chậm thanh toán nghiêm trọng, từ 90 ngày trở lên trong khoảng hai năm. Với Home Credit Default Risk, nhãn TARGET cho biết khách hàng có gặp khó khăn thanh toán theo định nghĩa của bộ dữ liệu hay không. Hai nhãn không đồng nhất về tiêu chí; cũng không có cơ sở để coi khoảng quan sát của chúng là như nhau. Bởi vậy, mỗi bộ dữ liệu là một bài toán riêng: mô hình được huấn luyện, chọn cấu hình và đánh giá trong phạm vi bộ dữ liệu tương ứng. Báo cáo dùng thuật ngữ "sự kiện rủi ro" cho lớp dương nói chung, thay vì mặc nhiên coi cả hai nhãn là một định nghĩa pháp lý của vỡ nợ hoặc nợ xấu.\par
+
+\section{Mục tiêu và câu hỏi nghiên cứu}
+
+Mục tiêu của đề tài là xây dựng và so sánh các cách dự đoán rủi ro tín dụng trên hai bộ dữ liệu có cấu trúc khác nhau. Nhóm xem xét hồi quy Logistic kết hợp Weight of Evidence (WoE) để lập bảng điểm tín dụng, LightGBM đại diện cho phương pháp cây tăng cường và TabNet là hướng học sâu dành cho dữ liệu bảng. Chất lượng mô hình được xem xét cùng khả năng giải thích dự đoán, độ tin cậy của xác suất và những trường hợp dự đoán sai. Việc chọn ngưỡng cũng được nghiên cứu vì chi phí bỏ sót hồ sơ rủi ro và chi phí cảnh báo nhầm không giống nhau.\par
+
+Các câu hỏi nghiên cứu chính gồm:\par
+
+\begin{itemize}
+
+\item Trên từng bộ dữ liệu, các mô hình phân biệt nhóm có và không có sự kiện rủi ro đến mức nào? Kết quả thay đổi ra sao khi chuyển từ bộ dữ liệu gọn sang bộ dữ liệu có nhiều bảng lịch sử?
+
+\item Bảng điểm WoE-Logistic và phương pháp giải thích áp dụng cho LightGBM làm rõ dự đoán ở mức nào? Chất lượng dự đoán của các mô hình có khác nhau trên cùng bộ dữ liệu hay không?
+
+\item Hiệu chỉnh xác suất và lựa chọn ngưỡng theo chi phí giả định ảnh hưởng thế nào đến phân loại hồ sơ, nhất là số trường hợp rủi ro bị bỏ sót và số trường hợp bị cảnh báo nhầm?
+
+\item Những dạng sai lầm nào xuất hiện khi xem xét từng nhóm hồ sơ, và kết quả giải thích mô hình có giúp nhận diện các giới hạn của dữ liệu hoặc đặc trưng hay không?
+
+\end{itemize}
+
+\section{Phạm vi, đối tượng và đóng góp của báo cáo}
+
+Đối tượng nghiên cứu là hồ sơ có nhãn trong Give Me Some Credit và Home Credit Default Risk. Bộ dữ liệu thứ nhất chủ yếu gồm thông tin về thu nhập, mức sử dụng tín dụng và lịch sử chậm trả. Bộ dữ liệu thứ hai kết hợp hồ sơ khoản vay với các bảng lịch sử tín dụng và thanh toán. Nhóm xử lý hai bộ riêng biệt, không gộp nhãn hoặc đặc trưng giữa chúng. Phạm vi mô hình gồm hồi quy Logistic kết hợp WoE, LightGBM và thử nghiệm TabNet. Các phân tích mở rộng xem xét hiệu chỉnh xác suất, diễn giải dự đoán bằng SHAP và khác biệt kết quả giữa những nhóm hồ sơ khi dữ liệu cho phép.\par
+
+Đề tài đóng góp một quy trình thực nghiệm thống nhất về cách tách dữ liệu và đánh giá, trong khi vẫn giữ phương pháp tiền xử lý phù hợp với từng mô hình. Bảng điểm WoE-Logistic biểu diễn rủi ro bằng điểm và nhóm giá trị của đặc trưng. LightGBM và thử nghiệm TabNet tạo cơ sở để đối chiếu với mô hình tuyến tính trên từng bài toán; khi so sánh cần tính đến sự khác nhau về quy mô huấn luyện. Phân tích lỗi, hiệu chỉnh xác suất và các chỉ số tại ngưỡng quyết định bổ sung những góc nhìn mà một chỉ số xếp hạng duy nhất không thể hiện được.\par
+
+Giới hạn của nghiên cứu cũng xuất phát từ dữ liệu và thiết kế đánh giá. Hai bộ dữ liệu lịch sử trên Kaggle không đại diện mặc nhiên cho danh mục khách hàng của một ngân hàng cụ thể. Dữ liệu có nhãn được chia ngẫu nhiên có phân tầng, chưa phải kiểm định trên một giai đoạn thời gian hoặc một tổ chức khác. Xác suất dự đoán gắn với định nghĩa nhãn của từng bộ dữ liệu; chưa đủ căn cứ để xem là xác suất vỡ nợ dùng cho mục đích quản trị hoặc pháp lý. Các kết quả chỉ phục vụ nghiên cứu học thuật, không dùng trực tiếp để quyết định cấp tín dụng.\par
+
+\section{Bố cục báo cáo}
+
+Chương 2 trình bày cơ sở lý thuyết và các nghiên cứu liên quan. Chương 3 mô tả hai bộ dữ liệu cùng kết quả phân tích khám phá; Chương 4 trình bày tiền xử lý và tạo đặc trưng. Thiết kế thực nghiệm và cấu hình mô hình nằm ở Chương 5, còn Chương 6 đối chiếu kết quả đánh giá trên từng bộ dữ liệu. Chương 7 phân tích lỗi, diễn giải mô hình và các vấn đề về độ ổn định, công bằng trong phạm vi dữ liệu cho phép. Chương 8 nêu kết luận, giới hạn của nghiên cứu và hướng phát triển.\par
+
+\chapter{CƠ SỞ LÝ THUYẾT VÀ CÁC NGHIÊN CỨU LIÊN QUAN}
+
+\section{Xác suất vỡ nợ và bảng điểm tín dụng}
+
+\textbf{Xác suất vỡ nợ (Probability of Default, PD)} là xác suất xảy ra sự kiện vỡ nợ trong một kỳ dự báo xác định, theo một định nghĩa vỡ nợ nhất quán [1]. Nếu \ensuremath{\mathrm{D}_{h}} biểu thị sự kiện đó trong kỳ h, có thể viết \ensuremath{\mathrm{PD}_{h}}(x) = P(\ensuremath{\mathrm{D}_{h}} = 1 | X = x). Trong thí nghiệm của đề tài, mỗi mô hình ước lượng \ensuremath{\hat{p}}(x) = \ensuremath{\hat{P}}(Y = 1 | X = x), với Y là nhãn của bộ dữ liệu tương ứng. Hai đại lượng chỉ có thể đồng nhất khi định nghĩa sự kiện và kỳ dự báo của nhãn phù hợp với định nghĩa PD đang xét.\par
+
+\textbf{Bảng điểm tín dụng} gán điểm cho từng nhóm giá trị của các đặc trưng, rồi cộng các điểm đó với điểm cơ sở để tính điểm hồ sơ [1]. Nếu hồ sơ x thuộc nhóm \ensuremath{\mathrm{b}_{j}}(x) của đặc trưng thứ j, điểm tổng hợp có dạng S(x) = \ensuremath{\mathrm{S}_{0}} + \ensuremath{\sum_{j=1}^{m}} \ensuremath{\mathrm{s}_{j}}(\ensuremath{\mathrm{b}_{j}}(x)). Bảng điểm WoE-Logistic trong nghiên cứu được thiết kế sao cho điểm cao hơn tương ứng với xác suất rủi ro trước hiệu chỉnh thấp hơn.\par
+
+\section{Các mô hình dự đoán rủi ro tín dụng}
+
+\subsection{Hồi quy Logistic và mã hóa Weight of Evidence}
+
+Hồi quy Logistic mô hình hóa xác suất thuộc lớp dương bằng hàm sigmoid. Với các đặc trưng đầu vào \ensuremath{\mathrm{z}_{1}}, …, \ensuremath{\mathrm{z}_{m}}, xác suất dự đoán là\par
+
+\begin{equation}\text{\ensuremath{\hat{p}}(x) = σ(\ensuremath{\beta_{0}} + \ensuremath{\sum_{j=1}^{m}} \ensuremath{\beta_{j}}\ensuremath{\mathrm{z}_{j}})}\end{equation}
+
+σ(u) = 1/[1 + exp(−u)]\par
+
+Trong bảng điểm tín dụng, mỗi biến được chia thành các khoảng hoặc nhóm giá trị trước khi mã hóa [14]. \textbf{Weight of Evidence (WoE)} của nhóm b thuộc biến j so sánh tỷ trọng hồ sơ không có sự kiện rủi ro với tỷ trọng hồ sơ có sự kiện rủi ro trong nhóm đó:\par
+
+\begin{equation}\text{\ensuremath{\mathrm{WoE}_{jb}} = ln[(\ensuremath{\mathrm{G}_{jb}}/G)/(\ensuremath{\mathrm{B}_{jb}}/B)]}\end{equation}
+
+Ở đây, \ensuremath{\mathrm{G}_{jb}} và \ensuremath{\mathrm{B}_{jb}} lần lượt là số hồ sơ thuộc hai lớp trong nhóm b; G và B là tổng số hồ sơ của từng lớp trong tập dùng để học mã hóa. Khi một nhóm có quá ít quan sát hoặc thiếu một lớp, cộng một hằng số làm trơn vào tần số trước khi tính tỷ trọng để tránh logarit của 0. Mã hóa WoE trong nghiên cứu dùng quy ước ln(good/bad), nên WoE lớn hơn thường biểu thị nhóm ít rủi ro hơn. Hệ số Logistic âm đối với WoE giữ hướng diễn giải đó trong bảng điểm.\par
+
+\textbf{Information Value (IV)} tổng hợp mức khác biệt phân bố của hai lớp qua các nhóm của một biến:\par
+
+\begin{equation}\text{\ensuremath{\mathrm{IV}_{j}} = \ensuremath{\sum_{b}}[(\ensuremath{\mathrm{G}_{jb}}/G) − (\ensuremath{\mathrm{B}_{jb}}/B)]·\ensuremath{\mathrm{WoE}_{jb}}}\end{equation}
+
+IV hỗ trợ sàng lọc biến, song không tự chứng minh biến có quan hệ nhân quả với rủi ro hay bảo đảm hiệu quả ngoài mẫu. Ranh giới nhóm, WoE và IV chỉ được học từ dữ liệu huấn luyện; tính chúng trên tập đánh giá sẽ làm rò rỉ thông tin nhãn. Điều chuẩn \ensuremath{\mathrm{L}_{1}} hoặc \ensuremath{\mathrm{L}_{2}} hạn chế hệ số quá lớn, còn kiểm tra tương quan giữa các biến WoE giúp nhận diện những biến gần trùng nhau khiến bảng điểm khó diễn giải.\par
+
+Để chuyển xác suất gốc thành điểm, đặt odds(good:bad) = (1 − p)/p. Với điểm chuẩn Sbase, tỷ số odds chuẩn Obase và số điểm để odds tăng gấp đôi PDO, hệ số quy đổi là F = PDO/ln 2 và điểm có thể viết\par
+
+\begin{equation}\text{S(x) = Sbase − F·ln(Obase) − F·logit(\ensuremath{\hat{p}_{\mathrm{raw}}}(x))}\end{equation}
+
+Biểu thức này tách được thành điểm cơ sở và điểm của từng nhóm biến; hồ sơ có xác suất rủi ro gốc thấp hơn nhận điểm cao hơn. Nếu xác suất được hiệu chỉnh sau huấn luyện, điểm tính theo logit gốc và xác suất đã hiệu chỉnh là hai đại lượng khác nhau.\par
+
+\subsection{LightGBM}
+
+Gradient Boosting Decision Tree xây dựng nhiều cây theo trình tự. Mỗi cây mới được học theo gradient của hàm mất mát tại mô hình hiện có, rồi được cộng vào hàm dự đoán với hệ số học η:\par
+
+\begin{equation}\text{\ensuremath{\mathrm{F}_{t}}(x) = \ensuremath{\mathrm{F}_{t-1}}(x) + η\ensuremath{\mathrm{f}_{t}}(x)}\end{equation}
+
+Trong phân loại nhị phân, giá trị tổng hợp trên thang log-odds được đưa qua hàm sigmoid để thành xác suất. LightGBM là một triển khai của phương pháp này, tối ưu việc tìm điểm chia bằng histogram và các kỹ thuật tăng hiệu quả khi dữ liệu lớn hoặc có nhiều đặc trưng [7].\par
+
+So với mô hình tuyến tính trên WoE, cây có thể học quan hệ phi tuyến và tương tác giữa các biến mà không cần chỉ định trước dạng tương tác. Đổi lại, mức đóng góp của một biến không thể đọc trực tiếp từ một hệ số duy nhất. Độ quan trọng đặc trưng hoặc phương pháp giải thích hậu nghiệm cần được xem xét cùng mô hình đã tạo ra dự đoán đó.\par
+
+\subsection{TabNet}
+
+TabNet là mạng nơ-ron dành cho dữ liệu bảng. Ở mỗi bước quyết định, mô hình học một mặt nạ chọn đặc trưng theo từng hồ sơ; thông tin đã chọn được biến đổi phi tuyến và kết hợp qua nhiều bước để tạo dự đoán [8]. Cơ chế chọn đặc trưng theo hồ sơ là điểm khác với bảng điểm Logistic, nơi cùng một tập hệ số áp dụng cho mọi hồ sơ.\par
+
+Trong nghiên cứu này, TabNet được huấn luyện có giám sát.\par
+
+\section{Xử lý dữ liệu mất cân bằng}
+
+Ở cả hai bộ dữ liệu, lớp có sự kiện rủi ro chiếm tỷ lệ nhỏ hơn lớp còn lại. Nếu chỉ tối ưu số dự đoán đúng, mô hình có thể nghiêng về lớp phổ biến và bỏ sót hồ sơ rủi ro. Trọng số lớp làm tăng ảnh hưởng của hồ sơ thuộc lớp ít gặp trong hàm mất mát. Với cách cân bằng theo tần suất, trọng số của lớp c có thể đặt là:\par
+
+\begin{equation}\text{wc = N/(2Nc)}\end{equation}
+
+Trong đó, N là số hồ sơ huấn luyện và Nc là số hồ sơ thuộc lớp c trong tập này. Phân bố validation và test vẫn giữ nguyên để phản ánh dữ liệu đánh giá thực tế.\par
+
+Trọng số lớp được tính trên train, không dựa vào tỷ lệ nhãn của validation hoặc test. Tăng trọng số lớp dương có thể thay đổi mức xác suất dự đoán; khả năng phân biệt hai lớp và độ hiệu chỉnh xác suất vì thế cần được đánh giá riêng.\par
+
+SMOTE tạo hồ sơ tổng hợp bằng nội suy giữa các quan sát lớp ít gặp [11]; undersampling giảm số quan sát lớp phổ biến, còn focal loss giảm ảnh hưởng của những ví dụ đã được dự đoán dễ. Các kỹ thuật này không được áp dụng trong thực nghiệm. Nếu khảo sát lấy mẫu lại, thao tác đó phải nằm trong từng fold train để tránh rò rỉ sang fold kiểm định.\par
+
+\section{Các độ đo đánh giá}
+
+\textbf{Ma trận nhầm lẫn} gồm bốn số: TP là hồ sơ có sự kiện rủi ro được phát hiện, FN là hồ sơ rủi ro bị bỏ sót, FP là hồ sơ không rủi ro bị cảnh báo nhầm, TN là hồ sơ không rủi ro được nhận diện đúng. Các chỉ số tại một ngưỡng phân loại được tính như sau:\par
+
+\begin{equation*}\text{Recall = TP/(TP + FN)}\end{equation*}
+
+\begin{equation*}\text{Precision = TP/(TP + FP)}\end{equation*}
+
+\begin{equation}\text{\ensuremath{\mathrm{F}_{1}} = 2·Precision·Recall/(Precision + Recall)}\end{equation}
+
+Recall đo tỷ lệ phát hiện lớp dương; Precision đo tỷ lệ đúng trong các cảnh báo. Nếu mẫu số bằng 0, phép tính cần quy ước rõ cách xử lý.\par
+
+ROC-AUC đo khả năng xếp hạng lớp dương cao hơn lớp âm khi thay đổi ngưỡng. Với TPR = TP/(TP + FN) và FPR = FP/(FP + TN), hệ số Gini được tính như sau:\par
+
+\begin{equation}\text{Gini = 2·ROC-AUC − 1}\end{equation}
+
+Thống kê Kolmogorov-Smirnov trong nghiên cứu lấy khoảng cách lớn nhất giữa TPR và FPR trên các ngưỡng của đường ROC:\par
+
+\begin{equation}\text{KS = \ensuremath{\mathrm{max}_{t}}[TPR(t) − FPR(t)]}\end{equation}
+
+ROC-AUC và KS đánh giá năng lực phân biệt mà không cố định một ngưỡng quyết định.\par
+
+Đường Precision-Recall đặc biệt hữu ích khi lớp dương hiếm. \textbf{Average Precision (AP)} tính trung bình precision theo mức tăng recall tại từng ngưỡng, còn diện tích hình thang nội suy giữa các điểm của đường cong. Hai cách tính có thể cho giá trị khác nhau [12]. Khi so sánh các mô hình, phải dùng cùng một định nghĩa của chỉ số PR; tên cột trong tệp kết quả không đủ để xác định cách tính.\par
+
+Chất lượng xác suất được xem qua Brier score, log loss và biểu đồ reliability. Brier score là trung bình bình phương sai lệch giữa nhãn và xác suất dự đoán:\par
+
+\begin{equation}\text{Brier = (1/N)\ensuremath{\sum_{i=1}^{N}}(\ensuremath{\mathrm{y}_{i}} − \ensuremath{\hat{p}_{i}})²}\end{equation}
+
+Brier score cùng log loss nhỏ hơn cho thấy xác suất phù hợp nhãn quan sát hơn theo các hàm mất mát tương ứng; đường reliability đối chiếu xác suất trung bình với tần suất lớp dương trong từng nhóm dự đoán. Các độ đo này bổ sung cho ROC-AUC, vì thứ tự xếp hạng tốt chưa bảo đảm mức xác suất đúng.\par
+
+\section{Kiểm định chéo và lựa chọn siêu tham số}
+
+\textbf{Stratified K-Fold} chia train thành K phần sao cho tỷ lệ hai lớp ở từng phần gần với tỷ lệ chung. Mỗi lượt dùng một phần làm fold kiểm định và các phần còn lại để học, rồi tổng hợp chỉ số qua các lượt. Mọi phép biến đổi học từ dữ liệu, gồm chia nhóm WoE, tính IV và chọn biến, phải được fit lại trong fold train. Nhờ đó, nhãn ở fold kiểm định không ảnh hưởng đến biểu diễn đặc trưng dùng để đánh giá chính fold đó.\par
+
+Tìm kiếm theo lưới đánh giá một tập cấu hình siêu tham số đã xác định trước. Với WoE-Logistic, các lựa chọn có thể gồm ngưỡng IV, cường độ và dạng điều chuẩn, cùng trọng số lớp. Quy tắc một sai số chuẩn chọn mô hình gọn hơn trong nhóm cấu hình có chỉ số kiểm định chéo gần mức cao nhất, thay vì mặc nhiên chọn cấu hình đạt trung bình lớn nhất.\par
+
+Dừng sớm sử dụng chỉ số trên tập validation để ngừng huấn luyện khi mô hình không còn cải thiện theo tiêu chí đã chọn. Vì cùng một tập validation có thể tham gia chọn số vòng học hoặc cấu hình, kết quả trên tập này là kết quả phát triển mô hình. Test chỉ được dùng sau khi đã cố định mô hình và các quyết định hậu xử lý.\par
+
+\section{Các kỹ thuật đánh giá bổ trợ}
+
+\textbf{Hiệu chỉnh xác suất} tìm một ánh xạ từ xác suất gốc praw sang xác suất pcal để xác suất dự đoán phù hợp hơn với tần suất quan sát. Hiệu chỉnh sigmoid học một hàm Logistic trên đầu ra của mô hình gốc; đầu vào cụ thể có thể là điểm quyết định hoặc xác suất đã biến đổi. Isotonic regression học một hàm đơn điệu không áp đặt dạng sigmoid [10], [13]. Ánh xạ cần được học và kiểm tra trên các phần dữ liệu tách biệt; hiệu chỉnh không mặc nhiên cải thiện mọi chỉ số.\par
+
+Chi phí dự đoán sai tại ngưỡng t được biểu diễn bằng:\par
+
+\begin{equation}\text{C(t) = cFN·FN(t) + cFP·FP(t)}\end{equation}
+
+Ở đây, cFN là chi phí của một FN và cFP là chi phí của một FP. Khi hai chi phí khác nhau, ngưỡng 0,5 chưa chắc phù hợp. Các hệ số chi phí trong đề tài chỉ là giả định nghiên cứu, không phải số liệu ngân hàng; cách chọn ngưỡng và phân tích độ nhạy được trình bày ở Chương 5 và 6.\par
+
+\textbf{SHAP} phân rã đầu ra của một mô hình thành giá trị nền và đóng góp của từng đặc trưng [9]. Thang đo của đóng góp phải trùng với thang đo đầu ra được giải thích: SHAP trên log-odds của mô hình gốc không trực tiếp phân rã xác suất sau hiệu chỉnh. Bảng điểm WoE-Logistic cung cấp cách giải thích khác qua điểm của từng nhóm giá trị. Cả hai cách đều diễn giải dự đoán, không chứng minh quan hệ nhân quả.\par
+
+Độ ổn định của phân bố điểm số hoặc nhóm biến có thể được mô tả bằng \textbf{Population Stability Index (PSI)}. Gọi pb và qb là tỷ trọng của nhóm b trong phân bố tham chiếu và phân bố cần so sánh. Khi đó:\par
+
+\begin{equation}\text{PSI = \ensuremath{\sum_{b}}(\ensuremath{\mathrm{q}_{b}} − \ensuremath{\mathrm{p}_{b}})·ln(\ensuremath{\mathrm{q}_{b}}/\ensuremath{\mathrm{p}_{b}})}\end{equation}
+
+Tỷ trọng bằng 0 cần được xử lý để phép tính hữu hạn. So sánh kết quả theo nhóm tuổi, giới tính hoặc vùng có thể phát hiện chênh lệch quan sát được giữa các nhóm, nhưng chưa đủ để kết luận về nguyên nhân hay tính công bằng theo pháp luật.\par
+
+\section{Các nghiên cứu liên quan}
+
+Hand và Henley khảo sát các phương pháp thống kê dùng để phân loại hồ sơ tín dụng thành nhóm rủi ro tốt và xấu, đồng thời nêu các khó khăn riêng của dữ liệu tín dụng tiêu dùng [4]. Louzada, Ara và Fernandes tổng quan các phương pháp phân loại nhị phân trong chấm điểm tín dụng, cho thấy việc lựa chọn mô hình cần đặt trong ngữ cảnh dữ liệu và mục đích đánh giá [6]. Hai công trình này là cơ sở để dùng bảng điểm dễ diễn giải làm mốc đối chiếu.\par
+
+Lessmann và cộng sự so sánh 41 thuật toán trên tám bộ dữ liệu tín dụng cùng nhiều thước đo và góc nhìn chi phí, thay vì dựa vào một chỉ số duy nhất [5]. Nghiên cứu đó củng cố cách đánh giá nhiều chiều trong đề tài, nhưng kết quả của các bộ dữ liệu và quy trình thực nghiệm khác không thể chuyển nguyên thành mốc hiệu năng cho hai tập dữ liệu đang xét.\par
+
+Ke và cộng sự giới thiệu LightGBM nhằm tăng hiệu quả huấn luyện cây tăng cường trên dữ liệu lớn [7]. Arık và Pfister đề xuất TabNet với cơ chế chọn đặc trưng theo từng hồ sơ cho dữ liệu bảng [8]. Các công trình này trình bày phương pháp, còn nghiên cứu hiện tại kiểm tra chúng trong hai bài toán tín dụng có định nghĩa nhãn và cấu trúc dữ liệu khác nhau. Việc đối chiếu với bảng điểm WoE-Logistic phải xét cả điều kiện tiền xử lý, quy mô huấn luyện và định nghĩa chỉ số của từng thí nghiệm.\par
+
+\chapter{DỮ LIỆU VÀ PHÂN TÍCH KHÁM PHÁ}
+
+\section{Nguồn dữ liệu và biến mục tiêu}
+
+\subsection{Give Me Some Credit}
+
+Give Me Some Credit là bộ dữ liệu của cuộc thi chấm điểm tín dụng trên Kaggle [2]. Tệp huấn luyện công bố gồm 150.000 hồ sơ có nhãn. Mỗi hồ sơ có 10 biến đầu vào, một biến mục tiêu và một cột số thứ tự dùng để nhận diện dòng; cột số thứ tự không phải đặc trưng dự đoán. Các biến đầu vào mô tả tuổi, thu nhập tháng, tỷ lệ sử dụng tín dụng, tỷ lệ nghĩa vụ tài chính, số khoản tín dụng và lịch sử chậm thanh toán. Biến SeriousDlqin2yrs nhận giá trị 1 khi xảy ra sự kiện chậm thanh toán nghiêm trọng trong hai năm tiếp theo theo định nghĩa của bộ dữ liệu, và 0 trong trường hợp còn lại. Số lần chậm trả trong các biến đầu vào là thông tin lịch sử tại thời điểm quan sát, không phải chính nhãn cần dự đoán.\par
+
+Tệp cs-test.csv có 101.503 hồ sơ chưa có giá trị nhãn công bố. Nghiên cứu không dùng tệp này làm tập test để tính chỉ số đánh giá, vì không thể đối chiếu dự đoán với kết quả thực tế. Tập test nội bộ được tách từ 150.000 hồ sơ có nhãn và trình bày ở mục 3.5.\par
+
+\subsection{Home Credit Default Risk}
+
+Home Credit Default Risk gồm bảng hồ sơ khoản vay và các bảng lịch sử tín dụng, thanh toán [3]. Bảng application\_train.csv có 307.511 hồ sơ có nhãn và 122 cột: SK\_ID\_CURR, TARGET cùng 120 biến đầu vào. Mỗi dòng ứng với một khoản vay trong dữ liệu cuộc thi. TARGET=1 chỉ trường hợp khách hàng gặp khó khăn thanh toán theo tiêu chí của Home Credit; tiêu chí này khác định nghĩa SeriousDlqin2yrs của Give Me Some Credit. Bảng application\_test.csv có 48.744 hồ sơ không có nhãn công bố, nên cũng không được dùng để tính chỉ số đánh giá nội bộ.\par
+
+Dữ liệu lịch sử được phân bố trong sáu bảng. Năm bảng có thể liên hệ với hồ sơ hiện tại qua SK\_ID\_CURR; riêng bureau\_balance.csv ghi nhận lịch sử tháng theo SK\_ID\_BUREAU và phải nối qua bureau.csv để xác định hồ sơ tương ứng.\par
+
+\begingroup
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.257\textwidth}>{\raggedright\arraybackslash}p{0.391\textwidth}>{\raggedright\arraybackslash}p{0.292\textwidth}@{}}
+\caption{Cấu trúc các bảng lịch sử của Home Credit}\label{tab:c-u-tr-c-c-c-b-ng-l-ch-s-c-a-home-credit}\\
+\toprule
+\textbf{Bảng} & \textbf{Đơn vị ghi nhận} & \textbf{Liên hệ với hồ sơ hiện tại}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Bảng} & \textbf{Đơn vị ghi nhận} & \textbf{Liên hệ với hồ sơ hiện tại}\\
+\midrule
+\endhead
+bureau.csv & Khoản tín dụng trước đây ghi nhận tại tổ chức thông tin tín dụng & SK\_ID\_CURR\\
+bureau\_balance.csv & Trạng thái từng tháng của khoản tín dụng trong bureau.csv & SK\_ID\_BUREAU rồi đến SK\_ID\_CURR\\
+previous\_application.csv & Đơn vay trước đây tại Home Credit & SK\_ID\_CURR\\
+installments\_payments.csv & Các dòng lịch trả và thanh toán của khoản vay trước & SK\_ID\_CURR\\
+POS\_CASH\_balance.csv & Trạng thái theo tháng của khoản vay POS hoặc vay tiền mặt trước & SK\_ID\_CURR\\
+credit\_card\_balance.csv & Trạng thái theo tháng của thẻ tín dụng trước & SK\_ID\_CURR\\
+\bottomrule
+\end{longtable}
+\endgroup
+
+
+\emph{(Nguồn: Nhóm tác giả tổng hợp từ dữ liệu Home Credit [3])}\par
+
+Trong Hình 3.1, ô application\_train / test chỉ hai bảng hồ sơ do cuộc thi công bố, không phải các tập train và test nội bộ của thí nghiệm. Một hồ sơ có thể không có dòng nào hoặc có nhiều dòng ở từng bảng lịch sử; ký hiệu 0..n thể hiện điều đó. Các dòng lịch sử không phải những người vay độc lập. Khi tạo đầu vào huấn luyện, nhóm tổng hợp lịch sử về một dòng cho mỗi SK\_ID\_CURR. Chương 4 trình bày điều kiện lọc theo thời gian tương đối và các biến tổng hợp cụ thể.\par
+
+\begin{figure}[htbp]\centering
+
+\includegraphics[width=0.88\textwidth,height=0.46\textheight,keepaspectratio]{assets/credit_risk_image2.png}
+
+\caption{Quan hệ giữa bảng hồ sơ và sáu bảng lịch sử của Home Credit}
+
+\caption*{\small\emph{Nguồn: Nhóm tác giả tổng hợp từ cấu trúc dữ liệu Home Credit [3].}}
+
+\end{figure}
+
+\section{Quy mô và chất lượng dữ liệu ban đầu}
+
+\begingroup
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.391\textwidth}>{\raggedright\arraybackslash}p{0.248\textwidth}>{\raggedright\arraybackslash}p{0.302\textwidth}@{}}
+\caption{So sánh hai bộ dữ liệu có nhãn}\label{tab:so-s-nh-hai-b-d-li-u-c-nh-n}\\
+\toprule
+\textbf{Tiêu chí} & \textbf{Give Me Some Credit} & \textbf{Home Credit Default Risk}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Tiêu chí} & \textbf{Give Me Some Credit} & \textbf{Home Credit Default Risk}\\
+\midrule
+\endhead
+Số hồ sơ có nhãn & 150.000 & 307.511\\
+Số biến đầu vào ở bảng chính, không tính ID và nhãn & 10 & 120\\
+Số hồ sơ lớp 1 & 10.026 & 24.825\\
+Tỷ lệ lớp 1 & 6,684\% & 8,073\%\\
+Số hồ sơ ở tệp cuộc thi không có nhãn công bố & 101.503 & 48.744\\
+Cấu trúc & Một bảng đặc trưng & Bảng chính và sáu bảng lịch sử\\
+\bottomrule
+\end{longtable}
+\endgroup
+
+
+\emph{(Nguồn: Nhóm tác giả tổng hợp từ nguồn dữ liệu gốc [2], [3])}\par
+
+Các con số trong Bảng 3.2 được kiểm tra trên tệp gốc có nhãn [2], [3]. Tỷ lệ lớp 1 ở cả hai bộ đều dưới 10\%. Do định nghĩa nhãn và tập biến khác nhau, chênh lệch tỷ lệ lớp 1 không thể diễn giải như chênh lệch rủi ro của hai quần thể khách hàng tương đương.\par
+
+\begin{figure}[htbp]\centering
+
+\includegraphics[width=0.88\textwidth,height=0.46\textheight,keepaspectratio]{assets/credit_risk_image3.png}
+
+\caption{Số hồ sơ lớp 0 và lớp 1 trong tập train của hai bộ dữ liệu}
+
+\end{figure}
+
+Phân tích đặc trưng theo nhãn và thống kê thiếu dữ liệu dưới đây sử dụng \textbf{tập train nội bộ}. Cách làm này giữ validation và test ngoài quá trình lựa chọn cách xử lý biến. Trên 89.998 hồ sơ train của Give Me Some Credit, có 20.328 ô thiếu trong 10 biến gốc, tương ứng 2,26\% tổng số ô đặc trưng. Với 184.506 hồ sơ train của Home Credit, bảng hồ sơ chính có 5.482.226 ô thiếu trong 120 biến gốc, tương ứng 24,76\%. Đây là tỷ lệ ô thiếu tính trên bảng chính trước khi tổng hợp lịch sử, không phải tỷ lệ hồ sơ thiếu ít nhất một biến.\par
+
+\begingroup
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.236\textwidth}>{\raggedright\arraybackslash}p{0.232\textwidth}>{\raggedright\arraybackslash}p{0.222\textwidth}>{\raggedright\arraybackslash}p{0.250\textwidth}@{}}
+\caption{Một số biến thiếu dữ liệu trong tập train trước tiền xử lý}\label{tab:m-t-s-bi-n-thi-u-d-li-u-trong-t-p-train-tr-c-ti-n-x-l}\\
+\toprule
+\textbf{Bộ dữ liệu} & \textbf{Biến} & \textbf{Số giá trị thiếu} & \textbf{Tỷ lệ trên hồ sơ train}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Bộ dữ liệu} & \textbf{Biến} & \textbf{Số giá trị thiếu} & \textbf{Tỷ lệ trên hồ sơ train}\\
+\midrule
+\endhead
+Give Me Some Credit & MonthlyIncome & 17.944 & 19,94\%\\
+Give Me Some Credit & NumberOfDependents & 2.384 & 2,65\%\\
+Home Credit & COMMONAREA\_AVG & 128.797 & 69,81\%\\
+Home Credit & EXT\_SOURCE\_1 & 103.858 & 56,29\%\\
+Home Credit & OCCUPATION\_TYPE & 57.810 & 31,33\%\\
+Home Credit & EXT\_SOURCE\_3 & 36.598 & 19,84\%\\
+Home Credit & EXT\_SOURCE\_2 & 391 & 0,21\%\\
+\bottomrule
+\end{longtable}
+\endgroup
+
+
+\emph{(Nguồn: Nhóm tác giả thống kê trên tập train nội bộ từ [2], [3])}\par
+
+\section{Phân tích khám phá trên tập huấn luyện}
+
+\subsection{Give Me Some Credit}
+
+Tập train có 6.015 hồ sơ lớp 1 trên tổng số 89.998 hồ sơ, tương ứng 6,68\%. Lớp 0 chiếm phần lớn nên độ chính xác tổng thể không đủ để phản ánh khả năng nhận diện hồ sơ có sự kiện rủi ro. Phân bố nhãn của validation và test được giữ gần với train khi chia dữ liệu, nhưng các tập này không được dùng để quyết định cách xử lý đặc trưng.\par
+
+Trong 10 biến gốc, MonthlyIncome thiếu 17.944 giá trị, bằng 19,94\% số hồ sơ train; NumberOfDependents thiếu 2.384 giá trị, bằng 2,65\%. Các biến còn lại không có ô trống theo cách đọc CSV ban đầu. Tuy vậy, không có ô trống không đồng nghĩa mọi giá trị đều hợp lệ. Ba biến đếm số lần chậm trả có mã 96 hoặc 98 ở 138 hồ sơ train; đây là các mã đặc biệt được tách khỏi số lần chậm trả thông thường trong bước tiền xử lý. Biến RevolvingUtilizationOfUnsecuredLines lớn hơn 1 ở 1.968 hồ sơ train. Giá trị vượt 1 cần được xem xét như phần đuôi phân bố, không tự động kết luận là lỗi ghi nhận.\par
+
+Trung vị tuổi ở nhóm lớp 0 là 52, còn nhóm lớp 1 là 46. Trung vị tỷ lệ sử dụng tín dụng lần lượt là 0,1334 và 0,8433. Các thống kê này mô tả sự khác nhau giữa hai nhóm trong tập train; chúng chưa kiểm soát ảnh hưởng của các biến khác và không chứng minh quan hệ nhân quả. Riêng biến tỷ lệ sử dụng tín dụng có đuôi phải dài, nên so sánh trung vị và biểu đồ theo nhóm giá trị sẽ dễ đọc hơn chỉ nhìn trung bình.\par
+
+\begin{figure}[htbp]\centering
+
+\includegraphics[width=0.88\textwidth,height=0.46\textheight,keepaspectratio]{assets/credit_risk_image4.png}
+
+\caption{Phân bố tỷ lệ sử dụng tín dụng theo nhãn trong tập train Give Me Some Credit}
+
+\end{figure}
+
+Tương quan Pearson giữa hai biến NumberOfTime60-89DaysPastDueNotWorse và NumberOfTimes90DaysLate trên giá trị gốc là 0,9915. Khi coi mã 96/98 là thiếu ở ba biến đếm chậm trả, hệ số của cùng cặp còn 0,2913 trên các cặp quan sát hợp lệ. Vì thế, hệ số rất cao ở dữ liệu gốc chịu ảnh hưởng mạnh của mã đặc biệt; không thể dựa riêng vào đó để kết luận hai thông tin lịch sử gần như trùng nhau. Việc kiểm tra đa cộng tuyến của đầu vào mô hình được thực hiện sau khi đã biến đổi đặc trưng, ở phần thực nghiệm tương ứng.\par
+
+\subsection{Home Credit Default Risk}
+
+Tập train của Home Credit có 184.506 hồ sơ, trong đó 14.895 hồ sơ thuộc lớp 1, tương ứng 8,07\%. Bảng hồ sơ chính có nhiều nhóm biến khác nhau: thông tin nhân khẩu học, thu nhập và khoản vay, nguồn thông tin bên ngoài, cùng thông tin nơi ở. Mức thiếu dữ liệu không phân bố đều giữa các nhóm. Chẳng hạn, COMMONAREA\_AVG thiếu 128.797 giá trị, bằng 69,81\% số hồ sơ train; EXT\_SOURCE\_1 thiếu 103.858 giá trị, bằng 56,29\%; còn EXT\_SOURCE\_2 chỉ thiếu 391 giá trị, bằng 0,21\%. Gộp các biến này vào một tỷ lệ thiếu chung sẽ che khuất sự khác biệt cần tính đến khi xây dựng đầu vào mô hình.\par
+
+\begin{figure}[htbp]\centering
+
+\includegraphics[width=0.88\textwidth,height=0.46\textheight,keepaspectratio]{assets/credit_risk_image5.png}
+
+\caption{Mười hai biến thiếu dữ liệu nhiều nhất trong bảng hồ sơ gốc của Home Credit}
+
+\end{figure}
+
+Ở nhóm không thiếu EXT\_SOURCE\_3, trung vị của biến này là 0,5460 đối với lớp 0 và 0,3791 đối với lớp 1. Tuy nhiên, biến thiếu ở 33.202/169.611 hồ sơ lớp 0 (19,58\%) và 3.396/14.895 hồ sơ lớp 1 (22,80\%). Trung vị tuổi tính từ DAYS\_BIRTH là 43,45 năm ở lớp 0 và 39,06 năm ở lớp 1. Các trung vị chỉ phản ánh những hồ sơ có dữ liệu quan sát được, không mô tả nhóm thiếu EXT\_SOURCE\_3.\par
+
+\begin{figure}[htbp]\centering
+
+\includegraphics[width=0.88\textwidth,height=0.46\textheight,keepaspectratio]{assets/credit_risk_image6.png}
+
+\caption{Phân bố EXT\_SOURCE\_3 theo nhãn trong tập train Home Credit}
+
+\end{figure}
+
+Kiểm tra tương quan sơ bộ cho thấy AMT\_CREDIT và AMT\_GOODS\_PRICE có hệ số Pearson 0,9870 trong tập train trên các hồ sơ có đủ hai giá trị. Đây là một cặp biến cần chú ý khi chọn đặc trưng cho mô hình tuyến tính, nhưng hệ số tương quan cao không đồng nghĩa phải loại ngay một biến. Các mô hình khác nhau sử dụng biểu diễn đầu vào khác nhau; quyết định giữ hoặc bỏ biến thuộc quy trình chọn đặc trưng trong từng fold huấn luyện.\par
+
+Mức độ hiện diện của lịch sử cũng khác nhau giữa các nguồn. Bảng 3.4 đếm hồ sơ train có ít nhất một bản ghi lịch sử còn lại sau các điều kiện lọc theo thời điểm và trạng thái trong quy trình tạo đặc trưng. Vì vậy, các tỷ lệ này không phải tỷ lệ thiếu của bảng hồ sơ gốc, cũng không phải tỷ lệ khách hàng chưa từng có sản phẩm tương ứng.\par
+
+\begingroup
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.316\textwidth}>{\raggedright\arraybackslash}p{0.286\textwidth}>{\raggedright\arraybackslash}p{0.338\textwidth}@{}}
+\caption{Hồ sơ train có thông tin từ từng bảng lịch sử Home Credit sau lọc}\label{tab:h-s-train-c-th-ng-tin-t-t-ng-b-ng-l-ch-s-home-credit-sau-l-c}\\
+\toprule
+\textbf{Nguồn lịch sử} & \textbf{Số hồ sơ có thông tin} & \textbf{Tỷ lệ trên 184.506 hồ sơ train}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Nguồn lịch sử} & \textbf{Số hồ sơ có thông tin} & \textbf{Tỷ lệ trên 184.506 hồ sơ train}\\
+\midrule
+\endhead
+bureau.csv & 158.164 & 85,72\%\\
+bureau\_balance.csv & 54.242 & 29,40\%\\
+previous\_application.csv & 174.636 & 94,65\%\\
+installments\_payments.csv & 174.996 & 94,85\%\\
+POS\_CASH\_balance.csv & 173.672 & 94,13\%\\
+credit\_card\_balance.csv & 52.231 & 28,31\%\\
+\bottomrule
+\end{longtable}
+\endgroup
+
+
+\emph{(Nguồn: Nhóm tác giả thống kê trên tập train nội bộ Home Credit [3])}\par
+
+\section{Giá trị bất thường và giới hạn của dữ liệu}
+
+Kiểm kê toàn bộ 150.000 hồ sơ có nhãn của Give Me Some Credit ghi nhận một hồ sơ age=0 và 269 hồ sơ có mã 96/98 ở ít nhất một trong ba biến đếm chậm trả; riêng tập train có 138 hồ sơ mang mã đó. Mã 96/98 được tách thành chỉ báo riêng khi tạo đặc trưng, thay vì xem như số lần chậm trả thông thường. Biến DebtRatio được giữ như thông tin nguồn hoặc dùng làm biến thay thế có điều kiện; dữ liệu không có đủ thành phần để tính tỷ số nợ trên thu nhập chuẩn theo nghĩa nghiệp vụ.\par
+
+Trong bảng application\_train.csv, DAYS\_EMPLOYED=365243 xuất hiện ở 55.374 hồ sơ có nhãn, trong đó 33.122 hồ sơ thuộc tập train. Giá trị dương này không phù hợp với quy ước số ngày tương đối trước thời điểm nộp đơn, nên được xem là thiếu trước khi suy ra số năm làm việc. Mã XNA cũng xuất hiện trong CODE\_GENDER và ORGANIZATION\_TYPE; bộ tiền xử lý chuyển mã đó thành thiếu thay vì coi là một nhóm có nội dung nghiệp vụ xác định. Các con số toàn bộ tệp chỉ phục vụ kiểm kê dữ liệu nguồn, không dùng để học tham số, chọn biến hay chọn mô hình; các phép biến đổi học tham số chỉ fit trên train hoặc fold train.\par
+
+Dữ liệu Home Credit có các mốc thời gian tương đối với hồ sơ hiện tại, nhưng không cung cấp một trục thời gian lịch chung thích hợp để chia tập theo giai đoạn. Quy trình thực nghiệm do đó dùng chia ngẫu nhiên có phân tầng. Khi tạo đặc trưng, nhóm loại các dòng lịch sử có mốc thời gian không phù hợp với thời điểm hồ sơ hiện tại và không dùng nhãn của hồ sơ làm biến đầu vào. Cách lọc này giảm nguy cơ dùng thông tin phát sinh sau thời điểm cần dự đoán, nhưng không thay thế được kiểm định theo thời gian hoặc trên một tổ chức cho vay khác.\par
+
+\section{Chia tập dữ liệu và kiểm soát rò rỉ}
+
+Hai bộ dữ liệu được chia độc lập với random\_state=42. Give Me Some Credit dùng StratifiedGroupKFold, trong đó các hồ sơ trùng toàn bộ 10 đặc trưng gốc được đặt cùng một nhóm trước khi chia. Cách chia này tránh để hai hồ sơ có cùng đầu vào nằm ở hai tập khác nhau, kể cả khi nhãn của chúng khác nhau. Home Credit dùng phép chia ngẫu nhiên có phân tầng theo TARGET ở cấp SK\_ID\_CURR. Trước hết tách khoảng 20\% hồ sơ có nhãn làm test; phần còn lại tiếp tục chia thành train và validation theo tỷ lệ 3:1. Không có bước chia Out-of-Time trong mã hiện tại.\par
+
+\begingroup
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.224\textwidth}>{\raggedright\arraybackslash}p{0.187\textwidth}>{\raggedright\arraybackslash}p{0.171\textwidth}>{\raggedright\arraybackslash}p{0.171\textwidth}>{\raggedright\arraybackslash}p{0.187\textwidth}@{}}
+\caption{Quy mô các tập dữ liệu nội bộ}\label{tab:quy-m-c-c-t-p-d-li-u-n-i-b}\\
+\toprule
+\textbf{Bộ dữ liệu} & \textbf{Tập} & \textbf{Số hồ sơ} & \textbf{Số lớp 1} & \textbf{Tỷ lệ lớp 1}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Bộ dữ liệu} & \textbf{Tập} & \textbf{Số hồ sơ} & \textbf{Số lớp 1} & \textbf{Tỷ lệ lớp 1}\\
+\midrule
+\endhead
+Give Me Some Credit & Train & 89.998 & 6.015 & 6,6835\%\\
+Give Me Some Credit & Validation & 30.002 & 2.006 & 6,6862\%\\
+Give Me Some Credit & Test nội bộ & 30.000 & 2.005 & 6,6833\%\\
+Home Credit & Train & 184.506 & 14.895 & 8,0729\%\\
+Home Credit & Validation & 61.502 & 4.965 & 8,0729\%\\
+Home Credit & Test nội bộ & 61.503 & 4.965 & 8,0728\%\\
+\bottomrule
+\end{longtable}
+\endgroup
+
+
+\emph{(Nguồn: Nhóm tác giả tổng hợp từ kết quả phân chia dữ liệu thực nghiệm)}\par
+
+Tổng số hồ sơ ở ba tập của mỗi bộ khớp với số hồ sơ có nhãn trong Bảng 3.2. Những tệp không có nhãn công bố của cuộc thi được giữ riêng và không tham gia bảng đánh giá. Sau khi chia tập, các phép biến đổi học tham số như ngưỡng chặn ngoại lai, giá trị điền thiếu, nhóm giá trị, WoE và IV chỉ học từ train hoặc từ phần train của từng fold kiểm định chéo. Validation phục vụ phát triển mô hình, còn test nội bộ chỉ dùng sau khi cố định cấu hình và ngưỡng. Chi tiết từng phép biến đổi thuộc Chương 4.\par
+
+\chapter{TIỀN XỬ LÝ VÀ KỸ THUẬT ĐẶC TRƯNG}
+
+\begin{quote}\small\textit{Các nội dung của Chương 4--8 trong tệp nguồn được cung cấp dưới dạng đề cương. Mục này trình bày phương án dự kiến, chưa xác nhận các bước đã được thực thi; các kết quả chưa có trong nguồn được đánh dấu rõ.}\end{quote}
+
+\section{Xử lý giá trị thiếu}
+
+Nguồn đề xuất điền giá trị thiếu bằng trung vị cho biến số và giá trị phổ biến nhất cho biến phân loại; có thể bổ sung chỉ báo thiếu cho biến có tỷ lệ khuyết lớn. Tham số điền thiếu cần được học riêng trên tập huấn luyện hoặc fold huấn luyện, không fit trên validation/test. Tệp nguồn chưa nêu danh sách biến cuối cùng và giá trị điền cụ thể.\par
+
+\section{Xử lý ngoại lai}
+
+Nguồn định hướng chặn ngoại lai theo phân vị (winsorize/cap) ở các biến có đuôi dài, ví dụ RevolvingUtilizationOfUnsecuredLines và thu nhập. Chưa có ngưỡng phân vị được báo cáo; các ngưỡng này cần được xác định trên train và lưu lại để áp dụng nhất quán.\par
+
+\section{Mã hoá biến phân loại}
+
+Nguồn nêu One-hot encoding, Target encoding và WoE encoding cho các mô hình tương ứng. Việc lựa chọn phải tuân theo loại biến và thuật toán; Target encoding và WoE cần fit trong từng fold train để tránh rò rỉ nhãn. Chưa có danh sách biến và cấu hình mã hóa thực tế.\par
+
+\section{Kỹ thuật đặc trưng}
+
+\subsection{Give Me Some Credit}
+
+Các đặc trưng dự kiến gồm tổng số lần trễ hạn, tỷ lệ nợ trên thu nhập điều chỉnh, thu nhập bình quân đầu người và nhóm tuổi. Cần công bố công thức, quy tắc xử lý mẫu số bằng không/thiếu và kiểm tra các đặc trưng này chỉ sử dụng thông tin có trước thời điểm dự đoán.\par
+
+\subsection{Home Credit Default Risk}
+
+Nguồn đề xuất tạo các tỷ số credit/income, annuity/income, đặc trưng tổng hợp từ EXT\_SOURCE và tổng hợp các bảng bureau, previous\_application, installments\_payments, POS\_CASH\_balance, credit\_card\_balance theo SK\_ID\_CURR. Cần bổ sung các phép tổng hợp cụ thể và điều kiện lọc lịch sử; phần này chưa được xác nhận bằng mã nguồn trong tài liệu cung cấp.\par
+
+\section{Chuẩn hoá và chọn đặc trưng}
+
+Nguồn định hướng chuẩn hóa đầu vào khi mô hình yêu cầu, sàng lọc biến bằng IV/feature importance và loại biến tương quan cao. Ngưỡng lựa chọn và danh sách biến sau lọc chưa được cung cấp; mọi bước học tham số cần thực hiện chỉ trên train/fold train.\par
+
+\section{Xử lý mất cân bằng dữ liệu}
+
+Nguồn đề xuất dùng class weight để xử lý mất cân bằng, tính độc lập trên từng fold huấn luyện. Cần ghi rõ công thức, trọng số của từng lớp và cách truyền trọng số vào từng mô hình; không thay đổi phân bố validation/test bằng lấy mẫu lại.\par
+
+\section{Sơ đồ pipeline tổng thể}
+
+Pipeline dự kiến gồm chia dữ liệu trước, sau đó fit tiền xử lý và kỹ thuật đặc trưng trên phần train, huấn luyện mô hình, hiệu chỉnh/chọn ngưỡng bằng validation và chỉ đánh giá test sau khi khóa cấu hình. Tệp nguồn chưa có sơ đồ hoặc mã pipeline để xác nhận các bước đã chạy.\par
+
+\chapter{XÂY DỰNG MÔ HÌNH VÀ THIẾT LẬP THỰC NGHIỆM}
+
+\section{Thiết kế thực nghiệm}
+
+Các mô hình thuộc phạm vi so sánh là WoE-Logistic Regression, LightGBM và TabNet. Chương 3 đã xác định random\_state=42 và các tập train/validation/test; việc dùng kiểm định chéo trên train cần được ghi rõ số fold, chiến lược nhóm/stratification và cách tổng hợp kết quả. Chưa có kết quả baseline trong tài liệu nguồn.\par
+
+\section{Cấu hình siêu tham số và không gian tìm kiếm}
+
+Tệp nguồn chưa cung cấp không gian siêu tham số, phương pháp tìm kiếm, tiêu chí dừng sớm hoặc cấu hình được chọn. Cần bổ sung các giá trị này từ notebook/mã thực nghiệm trước khi tái lập kết quả.\par
+
+\section{Môi trường thực nghiệm}
+
+Tệp nguồn chưa ghi phiên bản Python/thư viện, hệ điều hành, cấu hình CPU/GPU hoặc thời gian huấn luyện. Đây là thông tin cần bổ sung để đánh giá khả năng tái lập.\par
+
+\section{Các kịch bản so sánh}
+
+Các so sánh dự kiến gồm baseline với mô hình nâng cao, có/không kỹ thuật đặc trưng, có/không class weight và có/không tích hợp bảng lịch sử Home Credit. Nguồn chưa có bảng kết quả ablation để lượng hóa đóng góp từng thành phần.\par
+
+\chapter{KẾT QUẢ VÀ ĐÁNH GIÁ}
+
+\section{Kết quả tổng hợp trên từng bộ dữ liệu}
+
+Tệp nguồn không kèm dự đoán hoặc bảng chỉ số thực nghiệm. Vì vậy chưa thể điền ROC-AUC, PR-AUC/AP, KS, Gini, F1, Recall, Precision, Brier score hay thời gian chạy; không đủ căn cứ để xếp hạng mô hình.\par
+
+\section{Biểu đồ đánh giá}
+
+Các đường ROC, Precision-Recall, calibration và lift/gain được nêu là nội dung cần trình bày, nhưng hình và dữ liệu tạo hình chưa có trong tệp nguồn. Cần bổ sung biểu đồ sinh từ tập test nội bộ sau khi khóa mô hình.\par
+
+\section{Phân tích đóng góp từng thành phần (Ablation study)}
+
+Chưa có kết quả ablation cho từng bước tiền xử lý, đặc trưng phái sinh hoặc các bảng lịch sử. Không thể kết luận thành phần nào cải thiện hiệu năng nếu chưa có các lần chạy đối chứng trên cùng cách chia dữ liệu.\par
+
+\section{Kiểm định thống kê giữa các mô hình}
+
+Tệp nguồn chưa cung cấp điểm số theo fold hoặc dự đoán ngoài mẫu để thực hiện paired t-test/DeLong test. Các kiểm định chỉ nên báo cáo khi có thiết kế so sánh phù hợp và dữ liệu đầu vào tương ứng.\par
+
+\section{Lựa chọn ngưỡng quyết định theo chi phí}
+
+Nguồn có đề xuất chọn ngưỡng theo chi phí, nhưng chưa nêu giá trị cFN/cFP, ngưỡng tối ưu hoặc ma trận nhầm lẫn. Các hệ số chi phí cần được ghi rõ là giả định nghiên cứu, sau đó báo cáo phân tích độ nhạy thay vì coi là chi phí ngân hàng thực tế.\par
+
+\section{So sánh giữa hai bộ dữ liệu và đối chiếu công bố}
+
+Hai bộ dữ liệu có định nghĩa nhãn và cấu trúc khác nhau nên chỉ có thể đối chiếu về quy trình và xu hướng, không gộp chỉ số thành một thước đo chung. Tệp nguồn chưa có kết quả mô hình hoặc số liệu leaderboard để đối chiếu định lượng.\par
+
+\chapter{PHÂN TÍCH LỖI VÀ DIỄN GIẢI MÔ HÌNH}
+
+\section{Phân tích sai số}
+
+Chưa có dự đoán trên test để xác định các hồ sơ False Positive/False Negative hoặc phân tích sai số theo tuổi, thu nhập và loại hợp đồng. Cần bổ sung số lượng, tỷ lệ và ví dụ đã ẩn danh trước khi rút ra nhận xét.\par
+
+\section{Phân tích nguyên nhân lỗi}
+
+Các khả năng như nhiễu, thiếu lịch sử, mất cân bằng và hiệu chỉnh chưa tối ưu mới là giả thuyết cần kiểm tra. Tài liệu chưa có phân tích định lượng để quy nguyên nhân cho từng lỗi.\par
+
+\section{Diễn giải mô hình}
+
+Nguồn nêu feature importance, SHAP toàn cục/cục bộ và PDP/ICE như các phương pháp dự kiến; chưa kèm biểu đồ hoặc giá trị giải thích. Khi bổ sung, cần nêu rõ thang đầu ra được giải thích và không diễn giải đóng góp SHAP như quan hệ nhân quả.\par
+
+\section{Phân tích độ ổn định và độ bền}
+
+Chưa có phân bố điểm/xác suất theo các mẫu thời gian hoặc PSI được tính trong nguồn. Do dữ liệu không có mốc thời gian lịch phù hợp cho kiểm định out-of-time, độ ổn định hiện chưa được xác nhận.\par
+
+\section{Đánh giá khía cạnh công bằng (Fairness)}
+
+Nguồn đề xuất kiểm tra theo giới tính và nhóm tuổi nhưng chưa có chỉ số phân nhóm, khoảng tin cậy hoặc đánh giá chất lượng dữ liệu đại diện. Chưa thể kết luận mô hình công bằng hay không công bằng từ tài liệu hiện tại.\par
+
+\section{Đề xuất cải thiện}
+
+Các cải thiện cần được đề xuất sau khi có phân tích lỗi và SHAP; khi chưa có kết quả, mọi nguyên nhân và biện pháp chỉ nên xem là hướng khảo sát, không phải phát hiện thực nghiệm.\par
+
+\chapter{KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN}
+
+\section{Tóm tắt kết quả và trả lời câu hỏi nghiên cứu}
+
+Trong phạm vi tài liệu hiện có, có thể kết luận nhóm đã xác định hai bài toán dữ liệu, cách chia tập nội bộ và khung đánh giá nhiều chiều. Chưa thể trả lời mô hình nào tốt hơn hoặc hiệu chỉnh/ngưỡng nào hiệu quả hơn vì Chương 6 chưa có kết quả thực nghiệm.\par
+
+\section{Hạn chế của nghiên cứu}
+
+Nghiên cứu dựa trên dữ liệu Kaggle, nhãn khác định nghĩa giữa hai bộ, dùng chia ngẫu nhiên và chưa có kiểm định out-of-time/ngoài tổ chức. Chi phí phân loại sai chỉ là giả định; do thiếu số liệu triển khai, kết luận hiện không đại diện cho quy trình cấp tín dụng thương mại.\par
+
+\section{Hướng phát triển}
+
+Hướng phát triển gồm hoàn thiện pipeline và lưu cấu hình tái lập, đánh giá trên dữ liệu theo thời gian/đơn vị độc lập, mở rộng dữ liệu thay thế khi được phép, hiệu chỉnh xác suất, kiểm toán fairness và giám sát drift sau triển khai.\par
+
+\clearpage
+
+\chapter*{TÀI LIỆU THAM KHẢO}
+
+\phantomsection
+
+\addcontentsline{toc}{chapter}{TÀI LIỆU THAM KHẢO}
+
+\begin{thebibliography}{99}
+
+\bibitem{ref1} International Committee on Credit Reporting và World Bank Group, Credit Scoring Approaches Guidelines, 2019, \url{https://thedocs.worldbank.org/en/doc/935891585869698451-0130022020/original/CREDITSCORINGAPPROACHESGUIDELINESFINALWEB.pdf}.
+
+\bibitem{ref2} Credit Fusion và Will Cukierski, Give Me Some Credit, Kaggle, 2011, \url{https://www.kaggle.com/competitions/GiveMeSomeCredit}.
+
+\bibitem{ref3} Home Credit Group, Home Credit Default Risk, Kaggle, 2018, \url{https://www.kaggle.com/competitions/home-credit-default-risk}.
+
+\bibitem{ref4} D. J. Hand và W. E. Henley, "Statistical Classification Methods in Consumer Credit Scoring: a Review," Journal of the Royal Statistical Society: Series A, tập 160, số 3, tr. 523–541, 1997, \url{https://doi.org/10.1111/j.1467-985X.1997.00078.x}.
+
+\bibitem{ref5} S. Lessmann, B. Baesens, H.-V. Seow và L. C. Thomas, "Benchmarking state-of-the-art classification algorithms for credit scoring: An update of research," European Journal of Operational Research, tập 247, số 1, tr. 124–136, 2015, \url{https://doi.org/10.1016/j.ejor.2015.05.030}.
+
+\bibitem{ref6} F. Louzada, A. Ara và G. B. Fernandes, "Classification methods applied to credit scoring: Systematic review and overall comparison," Surveys in Operations Research and Management Science, tập 21, số 2, tr. 117–134, 2016, \url{https://doi.org/10.1016/j.sorms.2016.10.001}.
+
+\bibitem{ref7} G. Ke và cộng sự, "LightGBM: A Highly Efficient Gradient Boosting Decision Tree," Advances in Neural Information Processing Systems 30, 2017, \url{https://papers.nips.cc/paper/2017/hash/6449f44a102fde848669bdd9eb6b76fa-Abstract.html}.
+
+\bibitem{ref8} S. Ö. Arık và T. Pfister, "TabNet: Attentive Interpretable Tabular Learning," Proceedings of the AAAI Conference on Artificial Intelligence, tập 35, số 8, tr. 6679–6687, 2021, \url{https://cdn.aaai.org/ojs/16826/16826-13-20320-1-2-20210518.pdf}.
+
+\bibitem{ref9} S. M. Lundberg và S.-I. Lee, "A Unified Approach to Interpreting Model Predictions," Advances in Neural Information Processing Systems 30, 2017, \url{https://papers.nips.cc/paper/2017/hash/8a20a8621978632d76c43dfd28b67767-Abstract.html}.
+
+\bibitem{ref10} C. Guo, G. Pleiss, Y. Sun và K. Q. Weinberger, "On Calibration of Modern Neural Networks," Proceedings of the 34th International Conference on Machine Learning, tr. 1321–1330, 2017, \url{https://proceedings.mlr.press/v70/guo17a.html}.
+
+\bibitem{ref11} N. V. Chawla, K. W. Bowyer, L. O. Hall và W. P. Kegelmeyer, "SMOTE: Synthetic Minority Over-sampling Technique," Journal of Artificial Intelligence Research, tập 16, tr. 321–357, 2002, \url{https://doi.org/10.1613/jair.953}.
+
+\bibitem{ref12} scikit-learn developers, "average\_precision\_score," scikit-learn documentation, \url{https://scikit-learn.org/stable/modules/generated/sklearn.metrics.average_precision_score.html}.
+
+\bibitem{ref13} scikit-learn developers, "Probability calibration," scikit-learn User Guide, \url{https://scikit-learn.org/stable/modules/calibration.html}.
+
+\bibitem{ref14} N. Siddiqi, Intelligent Credit Scoring: Building and Implementing Better Credit Risk Scorecards, ấn bản 2, Wiley, 2017, \url{https://doi.org/10.1002/9781119282396}.
+
+\end{thebibliography}
+
+\clearpage
+
+\appendix
+
+\chapter*{PHỤ LỤC}
+
+\phantomsection
+
+\addcontentsline{toc}{chapter}{PHỤ LỤC}
+
+\begin{itemize}
+
+\item A. Mã nguồn chính (hoặc link GitHub/Colab kèm hướng dẫn chạy)
+
+\item B. Bảng siêu tham số đầy đủ
+
+\item C. Biểu đồ EDA bổ sung
+
+\item D. Bảng mô tả biến
+
+\end{itemize}
+
+\clearpage
