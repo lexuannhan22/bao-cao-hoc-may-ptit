@@ -149,3 +149,4 @@ Nếu file ảnh không tồn tại, LaTeX sẽ tự hiển thị khung `PLACEHO
 \placeholderfigure{Tên hình cần bổ sung}
 ```
 # bao-cao-hoc-may-ptit
+# bao-cao-hoc-may-ptit
