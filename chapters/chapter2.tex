@@ -13,7 +13,7 @@ Bộ dữ liệu \textit{Give Me Some Credit} \cite{gmsc2011} cung cấp thông 
 
 Biến mục tiêu nhị phân \code{SeriousDlqin2yrs} nhận giá trị $1$ nếu khách hàng phát sinh tình trạng \textbf{quá hạn thanh toán từ $90$ ngày trở lên} (hoặc rơi vào trạng thái nợ xấu nghiêm trọng tương đương) trong vòng $2$ năm tiếp theo kể từ thời điểm quan sát, và nhận giá trị $0$ trong trường hợp ngược lại. Trên toàn bộ $150.000$ hồ sơ có nhãn, có \textbf{$10.026$ hồ sơ} thuộc lớp dương ($y = 1$), chiếm tỷ lệ \textbf{$6{,}6840\%$}, phản ánh mức mất cân bằng lớp điển hình của danh mục tín dụng bán lẻ. Mười thuộc tính gốc của bộ dữ liệu được hệ thống hóa theo bốn nhóm ý nghĩa nghiệp vụ tại Bảng~\ref{tab:2.1}.
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \caption{Mô tả 10 thuộc tính gốc và biến mục tiêu của bộ dữ liệu \textit{Give Me Some Credit}}
 \label{tab:2.1}
@@ -82,6 +82,7 @@ Bộ dữ liệu \textit{Home Credit Default Risk} do tập đoàn tài chính t
 \label{fig:2.1}
 \end{figure}
 
+\FloatBarrier
 Như thể hiện trên Hình~\ref{fig:2.1}, mối quan hệ từ bảng hồ sơ chính sang các bảng lịch sử là quan hệ một -- nhiều tùy chọn (\code{0..n}): một khách hàng hiện tại có thể không có bất kỳ bản ghi lịch sử nào ở một bảng phụ, hoặc có hàng chục đến hàng trăm dòng lịch sử giao dịch theo tháng; riêng bảng \code{bureau\_balance.csv} không chứa trực tiếp mã \code{SK\_ID\_CURR} mà phải liên kết bắc cầu qua khóa \code{SK\_ID\_BUREAU} của bảng \code{bureau.csv}.
 
 Biến mục tiêu \code{TARGET} trong \code{application\_train.csv} nhận giá trị $1$ đối với khách hàng \textbf{gặp khó khăn thanh toán} (trả chậm quá $X$ ngày trên ít nhất một trong $Y$ kỳ trả góp đầu tiên của khoản vay theo tiêu chí nội bộ của Home Credit) và bằng $0$ đối với các trường hợp trả nợ đúng hạn. Trong $307.511$ hồ sơ có nhãn, có \textbf{$24.825$ hồ sơ} mang nhãn \code{TARGET = 1}, tương ứng tỷ lệ lớp dương \textbf{$8{,}0729\%$}.
@@ -111,6 +112,7 @@ Tỷ lệ lớp dương toàn tập có nhãn & $6{,}6840\%$ & $8{,}0729\%$ \\
 \end{tabularx}
 \end{table}
 
+\FloatBarrier
 \section{Phân tích khám phá dữ liệu (EDA)}
 
 Để tuân thủ chặt chẽ nguyên tắc chống rò rỉ dữ liệu ngay từ bước khảo sát, chỉ có bảng kiểm kê kích thước nguồn ở Mục~2.1 được đếm trên toàn bộ tệp gốc; toàn bộ các phân tích phân bố theo nhãn, thống kê tỷ lệ khuyết thiếu, phát hiện giá trị dị biệt và kiểm tra tương quan dưới đây đều được thực hiện \textbf{chỉ trên tập huấn luyện nội bộ (\code{Train})} ($89.998$ hồ sơ đối với \textit{Give Me Some Credit} và $184.506$ hồ sơ đối với \textit{Home Credit Default Risk}, tái tạo khớp tuyệt đối theo danh sách khóa ID với bước chia tập ở Mục~2.3.1, \code{random\_state = 42}), tuyệt đối không sử dụng thông tin từ tập \textit{Validation} hay \textit{Test} để định hướng tiền xử lý.
@@ -130,6 +132,7 @@ Hình~\ref{fig:2.2} trực quan hóa quy mô tuyệt đối và tỷ trọng c�
 \label{fig:2.2}
 \end{figure}
 
+\FloatBarrier
 Sự chênh lệch hơn một bậc độ lớn giữa hai lớp xác nhận nhận định lý thuyết tại Chương~1: nếu tối ưu hóa mô hình không có cơ chế cân bằng trọng số hoặc chỉ cắt quyết định ở ngưỡng mặc định $\tau = 0{,}5$, bộ phân loại sẽ nghiêng mạnh về dự đoán lớp $0$ và bỏ sót phần lớn khách hàng rủi ro thực sự.
 
 \subsection{Phân tích dữ liệu khuyết thiếu và độ phủ lịch sử đa bảng}

@@ -194,6 +194,7 @@ TabNet (Sau hiệu chỉnh Platt) & $0{,}1694$ & $0{,}8464$ & $0{,}3534$ & $0{,}
 \label{fig:4.7}
 \end{figure}
 
+\FloatBarrier
 Phân tích Bảng~\ref{tab:4.4} và Hình~\ref{fig:4.6}--\ref{fig:4.7} ghi nhận ba điểm cốt lõi trên \textit{Give Me Some Credit}:
 \begin{itemize}
   \item \textbf{LightGBM tối ưu đạt hiệu năng cao nhất trên mọi chỉ số:} Trên tập \code{Test}, đường cong ROC màu đỏ và đường \code{Validation} nét đứt xanh trên Hình~\ref{fig:4.6} gần như chồng khít lên nhau (\code{Test ROC-AUC} $= 0{,}8581$, \code{PR-AUC} $= 0{,}3855$ gấp $5{,}77$ lần đường ngẫu nhiên $0{,}0668$, \code{Brier} thấp nhất ở mức \textbf{$0{,}04963$} và tổng chi phí thấp nhất \textbf{$6.543$}). Trên khung dưới trái của Hình~\ref{fig:4.6}, khoảng cách tách biệt cực đại giữa hàm tích lũy khách hàng tốt (đường xanh, tăng vọt lên gần $80\%$ ngay trước mốc $p = 0{,}06$) và khách hàng vỡ nợ (đường đỏ) đạt \code{KS} $= 0{,}5569$ tại $p = 0{,}056$, trong khi đường thẳng đứng ngưỡng tối ưu chi phí $\tau^* = 0{,}1460$ nằm dịch sang phải để cân bằng số ca báo động giả trên nhóm đông khách hàng tốt.
@@ -240,6 +241,7 @@ TabNet (Sau hiệu chỉnh Platt) & $0{,}1414$ & $0{,}6336$ & $0{,}1388$ & $0{,}
 \label{fig:4.9}
 \end{figure}
 
+\FloatBarrier
 Thực nghiệm trên \textit{Home Credit Default Risk} mang lại ba kiểm chứng quan trọng:
 \begin{enumerate}
   \item \textbf{Hiệu quả của cân bằng trọng số lớp kết hợp điều chuẩn cây nông trên dữ liệu phức tạp:} Mô hình chính LightGBM tối ưu ($816$ cây nông $15$ lá + trọng số mẫu + khử độ lệch tiên nghiệm $\Delta = 2{,}4325$) một lần nữa đứng đầu tuyệt đối trên tập \code{Test} với \code{ROC-AUC} $= 0{,}7760$ (\code{Gini} $= 0{,}5521$), \code{PR-AUC} $= 0{,}2729$ (gấp $3{,}38$ lần tỷ lệ vỡ nợ cơ sở $8{,}07\%$), \code{KS} $= 0{,}4157$, \code{Brier} thấp nhất \textbf{$0{,}06655$}, \code{Log Loss} thấp nhất \textbf{$0{,}2407$} và tổng chi phí thấp nhất \textbf{$19.992$}. Việc không xuất hiện bất kỳ độ sụt giảm nào từ \code{Validation} sang \code{Test} (thậm chí \code{Test ROC-AUC} $0{,}7760$ nhỉnh hơn \code{Val ROC-AUC} $0{,}7727$) chứng tỏ mô hình học được cấu trúc rủi ro thật sự từ $356$ đặc trưng đa bảng.
@@ -281,7 +283,6 @@ Thực nghiệm trên \textit{Home Credit Default Risk} mang lại ba kiểm ch�
 
 Từ sự đối chiếu toàn diện trên, đề tài đi đến kết luận đánh giá lựa chọn mô hình như sau:
 
-\begin{notebox}
 \textbf{Kết luận lựa chọn mô hình tối ưu nhất cho đề tài:}\\
 \textbf{Mô hình LightGBM cấu hình cây nông điều chuẩn chặt (\code{shallow\_regularized}: $15$ lá, $\ge 100$ mẫu/lá, điều chuẩn kép $L_1/L_2$), huấn luyện có trọng số cân bằng lớp kết hợp khử độ lệch log-odds tiên nghiệm giải tích $\Delta = \ln(\omega_1/\omega_0)$, chọn ngưỡng quyết định theo chi phí trên tập kiểm định và tích hợp giải thích TreeSHAP} là \textbf{giải pháp tối ưu và phù hợp nhất} cho đề tài.
 
@@ -292,7 +293,6 @@ Từ sự đối chiếu toàn diện trên, đề tài đi đến kết luận 
   \item \textbf{Hài hòa giữa sức mạnh phi tuyến và khả năng giải thích thực tiễn:} Nhờ thuật toán \code{TreeSHAP} tính chính xác đóng góp log-odds trong thời gian đa thức và đã được tích hợp lên giao diện \textbf{RiskLab}, mô hình giải quyết được rào cản ``hộp đen'', cung cấp rõ Top $3$ yếu tố tăng/giảm rủi ro cho từng hồ sơ cụ thể bên cạnh xác suất vỡ nợ đã hiệu chỉnh sát thực tế.
   \item \textbf{Vai trò bổ trợ chiến lược của mô hình Baseline Scorecard:} Trong các kịch bản dữ liệu gọn ít chiều như \textit{Give Me Some Credit}, mô hình \textbf{Logistic + Fold-safe WoE Scorecard} chỉ với $6$ biến đã đạt tới $98{,}9\%$ mức \code{ROC-AUC} của LightGBM trên tập \code{Validation} ($0{,}8533$ so với $0{,}8630$) kèm bảng điểm nguyên hoàn toàn minh bạch; do đó Scorecard đóng vai trò \textbf{chuẩn đối chứng (Benchmark) và phương án dự phòng giải trình cao} lý tưởng đặt cạnh mô hình chủ lực LightGBM. Ngược lại, kiến trúc học sâu \textbf{TabNet} chưa phù hợp để triển khai trên bài toán tín dụng đa bảng trong điều kiện hạ tầng tính toán tiêu chuẩn.
 \end{enumerate}
-\end{notebox}
 
 \section{Phân tích lỗi chuyên sâu, giải thích mô hình và kiểm toán công bằng}
 
@@ -316,6 +316,7 @@ Hình~\ref{fig:4.10} và Hình~\ref{fig:4.11} trình bày đường cong chi ph�
 \label{fig:4.11}
 \end{figure}
 
+\FloatBarrier
 Số liệu ma trận nhầm lẫn trên Hình~\ref{fig:4.10}--\ref{fig:4.11} cho thấy sự thay đổi mang tính bước ngoặt khi đặt ngưỡng cắt đúng theo cấu trúc chi phí bất đối xứng:
 \begin{itemize}
   \item \textbf{Trên Give Me Some Credit ($2.005$ ca vỡ nợ thực tế):} Ngưỡng mặc định $\tau = 0{,}50$ bỏ lọt tới \textbf{$\text{FN} = 1.664 / 2.005$ ca nợ xấu} (\code{Recall} chỉ đạt $17{,}01\%$). Khi hạ ngưỡng về điểm đáy chi phí $\tau^* = 0{,}1460$, số ca vỡ nợ bắt đúng tăng gấp \textbf{$3{,}37$ lần} từ $341$ lên \textbf{$\text{TP} = 1.149$ ca} (\code{Recall} $= 57{,}31\%$, giảm $808$ khoản nợ xấu bị lọt lưới xuống $\text{FN} = 856$), trong khi vẫn phê duyệt đúng cho $\text{TN} = 25.732 / 27.995$ khách hàng tốt ($91{,}92\%$), nâng \code{F1} từ $0{,}2641$ lên \textbf{$0{,}4242$} và cắt giảm \textbf{$23{,}53\%$} tổng chi phí sai lầm ($8.556 \to 6.543$).
@@ -350,6 +351,7 @@ Không dừng ở con số tổng quát của ma trận nhầm lẫn, nhóm ti�
 \end{tabularx}
 \end{table}
 
+\FloatBarrier
 Bảng~\ref{tab:4.7} phơi bày ba cơ chế sinh lỗi rất sâu sắc ở quy mô toàn tập kiểm thử:
 \begin{enumerate}
   \item \textbf{Hiện tượng ``Hồ sơ sạch trong quá khứ nhưng vỡ nợ đột ngột'' ở nhóm \code{FN}:} Trên \textit{Give Me Some Credit}, có tới \textbf{$73{,}13\%$} số ca nợ xấu bị bỏ lọt ($626 / 856$ khách hàng) hoàn toàn chưa từng trễ hạn thanh toán bất kỳ kỳ nào trong $2$ năm quá khứ và chỉ sử dụng trung vị $41{,}58\%$ hạn mức, khiến gần một nửa số ca \code{FN} ($48{,}60\%$) được chấm $\hat{p} < 0{,}05$. Tương tự trên \textit{Home Credit}, nhóm \code{FN} có điểm ngoại sinh trung vị khá cao (\code{EXT\_SOURCE\_2} $= 0{,}5299$, \code{EXT\_SOURCE\_3} $= 0{,}4876$) và thâm niên làm việc ổn định trên $4$ năm. Đây là giới hạn thông tin tự nhiên của dữ liệu chụp tĩnh tại thời điểm xét duyệt: các biến cố ngoại sinh phát sinh sau giải ngân không để lại dấu vết trong quá khứ.
@@ -405,6 +407,7 @@ Bảng~\ref{tab:4.7} phơi bày ba cơ chế sinh lỗi rất sâu sắc ở quy
 \end{tabularx}
 \end{table}
 
+\FloatBarrier
 \subsection{Đối chiếu giải thích mô hình toàn cục: Biên độ điểm Scorecard, Feature Importance và TreeSHAP}
 
 Một yêu cầu kiểm định quan trọng là đối chiếu xem các nhân tố rủi ro mà mô hình cây phi tuyến LightGBM học được có thống nhất với cấu trúc điểm của mô hình tuyến tính Scorecard hay không. Hình~\ref{fig:4.12} -- Hình~\ref{fig:4.13} biểu diễn sức phân biệt $\text{IV}$ đặt cạnh biên độ điểm đóng góp (\code{Max - Min điểm} giữa giỏ tốt nhất và xấu nhất) của các đặc trưng trong Baseline Scorecard; Bảng~\ref{tab:4.9} cùng Hình~\ref{fig:4.14} -- Hình~\ref{fig:4.15} thống kê Top đặc trưng theo tỷ trọng \code{\% Gain} của LightGBM tối ưu; và Hình~\ref{fig:4.16} -- Hình~\ref{fig:4.17} trình bày phân bố giá trị \textbf{TreeSHAP} trên tập \code{Test} của nhánh đối sánh nâng cao.
@@ -474,6 +477,7 @@ Một yêu cầu kiểm định quan trọng là đối chiếu xem các nhân t
 \label{fig:4.17}
 \end{figure}
 
+\FloatBarrier
 Ba góc nhìn giải thích độc lập (Scorecard Points, LightGBM Gain và TreeSHAP) củng cố lẫn nhau rất chặt chẽ:
 \begin{itemize}
   \item \textbf{Trên Give Me Some Credit:} Hai biến đứng đầu là \code{late\_count\_total} và \code{credit\_utilization} vừa có biên độ dịch chuyển điểm lớn nhất trong Scorecard ($\approx 61$ điểm và $\approx 50$ điểm trên Hình~\ref{fig:4.12}), vừa chiếm tới \textbf{$65{,}70\%$} tổng độ lợi tách nút của LightGBM (Bảng~\ref{tab:4.9}, Hình~\ref{fig:4.14}), đồng thời trải dải tác động log-odds rộng nhất trên biểu đồ SHAP (Hình~\ref{fig:4.16}). Năm biến đứng đầu của LightGBM trùng khớp hoàn toàn với $5 / 6$ biến trong bảng điểm Scorecard.
@@ -524,6 +528,7 @@ Bảng~\ref{tab:4.10} cùng bốn biểu đồ tại Hình~\ref{fig:4.18} -- Hì
 \end{flushleft}
 \end{table}
 
+\FloatBarrier
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.84\textwidth]{reports/advanced/figures/give_me_some_credit_fairness_age_group.png}
@@ -552,6 +557,7 @@ Bảng~\ref{tab:4.10} cùng bốn biểu đồ tại Hình~\ref{fig:4.18} -- Hì
 \label{fig:4.21}
 \end{figure}
 
+\FloatBarrier
 Từ Bảng~\ref{tab:4.10} và Hình~\ref{fig:4.18}--\ref{fig:4.21}, có thể rút ra hai nhận định quan trọng về tính công bằng thống kê:
 \begin{itemize}
   \item \textbf{Sự đối lập tự nhiên giữa Hiệu chỉnh xác suất chuẩn (\textit{Calibration}) và Đồng đều tỷ lệ phê duyệt (\textit{Demographic Parity}) khi tỷ lệ vỡ nợ cơ sở khác nhau:} Trên cả hai bộ dữ liệu, tỷ lệ phê duyệt mô phỏng tăng dần theo độ tuổi (từ $75{,}71\%$ ở nhóm trẻ lên $96{,}07\%$--$99{,}09\%$ ở nhóm $\ge 65$ tuổi, tạo biên độ lệch $20{,}35$ và $23{,}38$ điểm~\%); trên \textit{Home Credit}, tỷ lệ phê duyệt ở Nữ cao hơn Nam $7{,}39$ điểm~\% ($91{,}12\%$ so với $83{,}73\%$) và vùng hạng \code{1} cao hơn vùng hạng \code{3} là $14{,}35$ điểm~\% ($95{,}28\%$ so với $80{,}93\%$). Đối chiếu cột tỷ lệ vỡ nợ thực tế cho thấy các khoảng cách này bám sát sự khác biệt về tần suất vỡ nợ gốc trong dữ liệu lịch sử (nhóm $< 25$ tuổi vỡ nợ $\approx 11{,}8\%$ cao gấp $3{,}3$--$4{,}6$ lần nhóm $\ge 65$ tuổi; Nam vỡ nợ $10{,}17\%$ cao hơn Nữ $6{,}99\%$; vùng hạng \code{3} vỡ nợ $11{,}00\%$ cao hơn vùng hạng \code{1} $4{,}70\%$).
