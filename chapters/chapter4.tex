@@ -3,7 +3,7 @@
 
 \subsection{Cấu hình phần cứng và hệ điều hành}
 
-Để đảm bảo tính tất định số học và khả năng tái lập đồng nhất giữa các thành viên trong nhóm mà không phụ thuộc vào hạ tầng đám mây chuyên dụng, toàn bộ chuỗi thực nghiệm được thực thi trên máy trạm cá nhân chạy hệ điều hành Linux:
+Để đảm bảo tính nhất quán của kết quả và khả năng tái lập đồng nhất giữa các thành viên trong nhóm mà không phụ thuộc vào hạ tầng đám mây chuyên dụng, toàn bộ chuỗi thực nghiệm được thực thi trên máy trạm cá nhân chạy hệ điều hành Linux:
 \begin{itemize}
   \item \textbf{Hệ điều hành:} Linux x86\_64 (\code{Kernel 7.0.0-48-generic}, \code{glibc 2.43}).
   \item \textbf{Bộ vi xử lý (CPU):} \code{Intel(R) Core(TM) i5-10300H CPU @ 2.50GHz} ($4$ nhân vật lý / $8$ luồng xử lý logic).
@@ -13,7 +13,7 @@
 
 \subsection{Phần mềm, thư viện và cơ chế đảm bảo tính tái lập}
 
-Hệ thống phần mềm được đóng gói trong môi trường ảo Python (\code{.venv}) với phiên bản thực tế của các thư viện liệt kê tại Bảng~\ref{tab:4.1} (riêng nhánh phát triển Scorecard được thành viên phụ trách chạy trên môi trường tương thích \code{Python 3.14.3}, \code{pandas 3.1.2}, \code{scikit-learn 1.9.1}, đối chiếu khớp chính xác mã băm dữ liệu và quy mô từng tập chia).
+Hệ thống phần mềm được đóng gói trong môi trường ảo Python (\code{.venv}) với phiên bản thực tế của các thư viện chính như \code{scikit-learn} \cite{pedregosa2011}, \code{lightgbm} \cite{ke2017}, \code{torch} \cite{paszke2019}, \code{pytorch-tabnet} \cite{arik2021} và \code{shap} \cite{lundberg2017} được liệt kê tại Bảng~\ref{tab:4.1} (riêng nhánh phát triển Scorecard được thành viên phụ trách chạy trên môi trường tương thích \code{Python 3.14.3}, \code{pandas 3.1.2}, \code{scikit-learn 1.9.1}, đối chiếu khớp chính xác mã băm dữ liệu và quy mô từng tập chia).
 
 \begin{table}[!htbp]
 \centering
@@ -28,7 +28,7 @@ Hệ thống phần mềm được đóng gói trong môi trường ảo Python 
 \midrule
 Ngôn ngữ thực thi & \code{Python} & \code{3.14.4}\newline (\code{3.14.3} cho Scorecard) & Thực thi toàn bộ chuỗi thực nghiệm tuần tự \\
 Tính toán ma trận \& Bảng & \code{numpy}\newline \code{pandas}\newline \code{scipy} & \code{2.5.5}\newline \code{3.1.2}\newline \code{1.18.1} & Tổng hợp dữ liệu đa bảng theo khối, đại số tuyến tính, hàm logit/sigmoid \\
-Học máy cổ điển \& Độ đo & \code{scikit-learn} & \code{1.10.0}\newline (\code{1.9.1} cho Scorecard) & Chia tập phân tầng, Hồi quy Logistic, Platt Scaling, Isotonic, bộ độ đo \\
+Học máy cổ điển \& Chỉ số đánh giá & \code{scikit-learn} & \code{1.10.0}\newline (\code{1.9.1} cho Scorecard) & Chia tập phân tầng, Hồi quy Logistic, Platt Scaling, Isotonic, các chỉ số đánh giá \\
 Cây quyết định tăng cường & \code{lightgbm} & \code{4.7.0} & Huấn luyện mô hình GBDT chủ lực và trích xuất đóng góp cây \\
 Học sâu dữ liệu bảng & \code{pytorch-tabnet}\newline \code{torch} & \code{4.1.0}\newline \code{2.16.0+cu132} & Huấn luyện mạng chú ý tuần tự TabNet \\
 Giải thích mô hình (XAI) & \code{shap} & \code{0.54.1} & Phân rã giá trị Shapley (\code{TreeExplainer}) và vẽ biểu đồ tổng hợp \\
@@ -37,26 +37,26 @@ Trực quan hóa \& Lưu trữ & \code{matplotlib}\newline \code{seaborn}\newlin
 \end{tabularx}
 \end{table}
 
-Tính tái lập (\textit{Reproducibility}) được kiểm soát bằng việc cố định hạt giống ngẫu nhiên \code{SEED = 42} xuyên suốt mọi khâu: phân chia \code{Train / Validation / Test}, tạo fold kiểm định chéo, lấy mẫu con phân tầng cho TabNet, lấy mẫu hàng/cột kèm cờ tất định \code{deterministic = True} của LightGBM, khởi tạo trọng số \code{torch.manual\_seed(42)} và chọn mẫu hiển thị biểu đồ SHAP.
+Tính tái lập (\textit{Reproducibility}) được kiểm soát bằng việc cố định hạt giống ngẫu nhiên \code{SEED = 42} xuyên suốt mọi khâu: phân chia \code{Train/Validation/Test}, tạo fold kiểm định chéo, lấy mẫu con phân tầng cho TabNet, lấy mẫu hàng/cột kèm cờ tất định \code{deterministic = True} của LightGBM, khởi tạo trọng số \code{torch.manual\_seed(42)} và chọn mẫu hiển thị biểu đồ SHAP.
 
-\section{Kịch bản thực nghiệm, so sánh định lượng và đánh giá lựa chọn mô hình tối ưu}
+\section{Thiết kế kịch bản và đánh giá mô hình}
 
-\subsection{Thiết kế ba kịch bản thực nghiệm}
+\subsection{Thiết kế các kịch bản thực nghiệm}
 
 Để đánh giá có hệ thống các thuật toán từ khâu tuyển chọn cấu hình trên tập phát triển đến kiểm thử độc lập trên tập \code{Test}, thực nghiệm được chia thành ba kịch bản bổ trợ nhau:
 \begin{enumerate}
-  \item \textbf{Kịch bản 1 (Xây dựng và kiểm định mô hình cơ sở Logistic + WoE Scorecard):} Thực hiện duyệt lưới $192$ cấu hình qua kiểm định chéo phân tầng $5$-Fold trên tập \code{Train}, chọn cấu hình tối giản theo quy tắc Một sai số chuẩn, kiểm tra tính nhất quán dấu âm của hệ số hồi quy, sau đó đánh giá chất lượng hiệu chỉnh xác suất và độ nhạy chi phí trên tập \code{Validation}. Trong phạm vi đề tài, mô hình cơ sở được duy trì ở giai đoạn phát triển (Train/Validation) để làm chuẩn đối chứng trực tiếp trên cùng tập Validation với mô hình chính, không sử dụng hay suy diễn số liệu trên tập Test khi chưa thực hiện bước đánh giá khóa cuối.
-  \item \textbf{Kịch bản 2 (Tinh chỉnh dung lượng cây và đánh giá khóa cuối mô hình chính LightGBM có trọng số lớp):} Đối sánh ba chế độ cấu trúc cây (\code{baseline}, \code{shallow\_regularized}, \code{deeper\_slow}) trên tập \code{Validation} với dừng sớm $100$ vòng theo \code{PR-AUC}, khử độ lệch log-odds tiên nghiệm $\Delta = \ln(\omega_1 / \omega_0)$, chọn ngưỡng tối ưu chi phí $C_{\text{FN}} : C_{\text{FP}} = 5 : 1$ trên \code{Validation} rồi đánh giá một lần trên tập \code{Test} (đặt cạnh ngưỡng mặc định $\tau = 0{,}50$).
-  \item \textbf{Kịch bản 3 (Đối sánh trực tiếp LightGBM và TabNet trên cùng mặt bằng hậu hiệu chỉnh Platt):} Áp dụng giao thức chia $3$ phân vùng rời nhau trên tập \code{Validation} (dừng sớm, hiệu chỉnh xác suất, tối ưu ngưỡng) để đánh giá song song LightGBM và TabNet trước và sau hiệu chỉnh Platt trên tập \code{Test}.
+  \item \textbf{Kịch bản 1 (Xây dựng và kiểm định mô hình cơ sở Logistic + WoE Scorecard):} Thực hiện duyệt lưới $192$ cấu hình qua kiểm định chéo phân tầng $5$-Fold trên tập \code{Train}, chọn cấu hình tối giản theo quy tắc Một sai số chuẩn, kiểm tra tính nhất quán dấu âm của hệ số hồi quy, sau đó đánh giá chất lượng hiệu chỉnh xác suất và độ nhạy chi phí mô phỏng trên tập \code{Validation}. Trong phạm vi đề tài, mô hình cơ sở được duy trì ở giai đoạn phát triển (Train/Validation) để làm chuẩn đối chứng trực tiếp trên cùng tập \code{Validation} với mô hình chính, không sử dụng hay suy diễn số liệu trên tập \code{Test} khi chưa thực hiện bước đánh giá khóa cuối.
+  \item \textbf{Kịch bản 2 (Tinh chỉnh dung lượng cây và đánh giá khóa cuối mô hình chính LightGBM có trọng số lớp):} Đối sánh ba chế độ cấu trúc cây (\code{baseline}, \code{shallow\_regularized}, \code{deeper\_slow}) trên tập \code{Validation} với dừng sớm $100$ vòng theo \code{PR-AUC}, khử độ lệch log-odds tiên nghiệm $\Delta = \ln(\omega_1 / \omega_0)$, chọn ngưỡng tối ưu theo chi phí sai lầm ước tính với giả định $C_{\text{FN}} : C_{\text{FP}} = 5 : 1$ trên \code{Validation} rồi đánh giá một lần trên tập \code{Test} (đặt cạnh ngưỡng mặc định $\tau = 0{,}50$).
+  \item \textbf{Kịch bản 3 (Đối sánh trực tiếp LightGBM và TabNet trên cùng quy trình hậu hiệu chỉnh Platt):} Áp dụng quy trình chia $3$ phân vùng rời nhau trên tập \code{Validation} (dừng sớm, hiệu chỉnh xác suất, chọn ngưỡng) để đánh giá song song LightGBM và TabNet trước và sau hiệu chỉnh Platt trên tập \code{Test}.
 \end{enumerate}
 
-\subsection{Kết quả giai đoạn phát triển: Baseline Scorecard và tinh chỉnh LightGBM trên tập Validation}
+\subsection{Kết quả giai đoạn phát triển trên tập Validation: Scorecard và LightGBM}
 
 \subsubsection{a) Kết quả xây dựng bảng điểm Baseline Logistic + WoE Scorecard}
 
 Trên \textit{Give Me Some Credit}, quy tắc \textit{One-Standard-Error} qua $5$ fold tập \code{Train} chọn cấu hình \code{iv\_threshold = 0.08, C = 0.01, penalty = 'l1', class\_weight = 'balanced'} đạt \code{CV ROC-AUC} $= 0{,}8575 \pm 0{,}0047$ (\code{CV PR-AUC} $= 0{,}3806$), giữ lại $6$ đặc trưng có hệ số âm nhất quán với điểm nền $= 486{,}99$ điểm, chọn bộ hiệu chỉnh Isotonic và ngưỡng cắt $\tau^* = 0{,}1720$. Hình~\ref{fig:4.1} và Hình~\ref{fig:4.2} trực quan hóa toàn bộ chất lượng mô hình cơ sở trên tập \code{Validation} ($30.002$ hồ sơ):
 \begin{itemize}
-  \item Trên Hình~\ref{fig:4.1} (góc dưới trái), do mô hình gốc huấn luyện với \code{class\_weight = 'balanced'}, đường xác suất thô (\textit{Raw} màu xanh) bị vồng mạnh sang phải (dự báo $0{,}60$--$0{,}88$ trong khi tỷ lệ vỡ nợ thực chỉ $0{,}11$--$0{,}36$); bộ hiệu chỉnh \textit{Isotonic} (\textit{Calibrated} màu cam) đã kéo đường dự báo trùng khít lên đường chéo chuẩn $45^\circ$ với sai số hiệu chỉnh kỳ vọng \code{ECE-10} chỉ còn $0{,}0021$. Ở góc dưới phải Hình~\ref{fig:4.1}, phân phối điểm tín dụng tách rõ hai quần thể: nhóm trả nợ tốt (\code{Good}) tập trung dày ở vùng $510$--$555$ điểm, trong khi nhóm vỡ nợ (\code{Bad}) trải rộng về vùng điểm thấp $380$--$500$ điểm.
+  \item Trên Hình~\ref{fig:4.1} (góc dưới trái), do mô hình gốc huấn luyện với \code{class\_weight = 'balanced'}, đường xác suất thô (\textit{Raw} màu xanh) bị vồng mạnh sang phải (dự báo $0{,}60$--$0{,}88$ trong khi tỷ lệ vỡ nợ thực chỉ $0{,}11$--$0{,}36$); đường hiệu chỉnh sau \textit{Isotonic} (\textit{Calibrated} màu cam) tiến gần đường chéo chuẩn $45^\circ$, với sai số hiệu chỉnh kỳ vọng \code{ECE-10} đạt $0{,}0021$. Ở góc dưới phải Hình~\ref{fig:4.1}, phân phối điểm tín dụng tách rõ hai quần thể: nhóm trả nợ tốt (\code{Good}) tập trung dày ở vùng $510$--$555$ điểm, trong khi nhóm vỡ nợ (\code{Bad}) trải rộng về vùng điểm thấp $380$--$500$ điểm.
   \item Trên Hình~\ref{fig:4.2}, đường cong độ nhạy chi phí (khung trái) cho thấy cách ngưỡng cắt tối ưu thích ứng theo khẩu vị rủi ro (dịch về dưới $0{,}10$ khi tỷ lệ phạt \code{FN:FP = 10:1}, neo tại $\tau^* = 0{,}1720$ khi \code{FN:FP = 5:1} và dịch lên vùng $0{,}30$--$0{,}35$ khi \code{FN:FP = 2:1}); đường \textit{Cumulative Gain} (khung phải) cho thấy chỉ cần rà soát $25\%$ nhóm hồ sơ có điểm thấp nhất đã bao phủ được gần $80\%$ tổng số ca vỡ nợ trên tập \code{Validation}.
 \end{itemize}
 
@@ -74,7 +74,7 @@ Trên \textit{Give Me Some Credit}, quy tắc \textit{One-Standard-Error} qua $5
 \label{fig:4.2}
 \end{figure}
 
-Trên \textit{Home Credit Default Risk}, quy tắc \textit{One-Standard-Error} chọn cấu hình \code{iv\_threshold = 0.03, C = 0.01, penalty = 'l1', class\_weight = 'balanced'} đạt \code{CV ROC-AUC} $= 0{,}7510 \pm 0{,}0038$ (\code{CV PR-AUC} $= 0{,}2269$). Do hiện tượng đa cộng tuyến giữa $159$ biến tổng hợp, vòng lặp kiểm định dấu đã tự động phát hiện và loại bỏ $7$ biến đảo dấu dương (\code{age\_years}, \code{bureau\_AMT\_CREDIT\_SUM\_DEBT}, \code{AMT\_GOODS\_PRICE}, \code{FLAG\_EMP\_PHONE}, \code{REG\_CITY\_NOT\_WORK\_CITY}, \code{NAME\_INCOME\_TYPE}, \code{installments\_days\_late\_max}), giữ lại $18$ đặc trưng ổn định với điểm nền $= 487{,}21$ điểm, chọn bộ hiệu chỉnh Sigmoid (\code{ECE-10} $= 0{,}0022$) và ngưỡng cắt $\tau^* = 0{,}1550$. Kết quả chẩn đoán trên tập \code{Validation} ($61.502$ hồ sơ) được thể hiện tại Hình~\ref{fig:4.3} và Hình~\ref{fig:4.4}: hiệu chỉnh Sigmoid khử độ vồng của xác suất cân bằng lớp, nhưng hai khối phân phối điểm \code{Good} và \code{Bad} (Hình~\ref{fig:4.3} góc dưới phải) giao thoa nhiều hơn rõ rệt so với GMSC, với $30\%$ hồ sơ rủi ro cao nhất trên đường \textit{Cumulative Gain} (Hình~\ref{fig:4.4} khung phải) thu giữ được khoảng $65\%$ tổng số ca vỡ nợ.
+Trên \textit{Home Credit Default Risk}, quy tắc \textit{One-Standard-Error} chọn cấu hình \code{iv\_threshold = 0.03, C = 0.01, penalty = 'l1', class\_weight = 'balanced'} đạt \code{CV ROC-AUC} $= 0{,}7510 \pm 0{,}0038$ (\code{CV PR-AUC} $= 0{,}2269$). Vòng lặp kiểm tra dấu phát hiện $7$ biến có hệ số dương (\code{age\_years}, \code{bureau\_AMT\_CREDIT\_SUM\_DEBT}, \code{AMT\_GOODS\_PRICE}, \code{FLAG\_EMP\_PHONE}, \code{REG\_CITY\_NOT\_WORK\_CITY}, \code{NAME\_INCOME\_TYPE}, \code{installments\_days\_late\_max}) và loại bỏ chúng để bảo đảm tính nhất quán dấu của bảng điểm. Sau bước lọc, mô hình giữ lại $18$ đặc trưng có hệ số âm nhất quán với điểm nền $= 487{,}21$ điểm, chọn bộ hiệu chỉnh Sigmoid (\code{ECE-10} $= 0{,}0022$) và ngưỡng cắt $\tau^* = 0{,}1550$. Kết quả chẩn đoán trên tập \code{Validation} ($61.502$ hồ sơ) được thể hiện tại Hình~\ref{fig:4.3} và Hình~\ref{fig:4.4}: hiệu chỉnh Sigmoid khử độ vồng của xác suất cân bằng lớp, nhưng hai khối phân phối điểm \code{Good} và \code{Bad} (Hình~\ref{fig:4.3} góc dưới phải) giao thoa nhiều hơn rõ rệt so với GMSC, với $30\%$ hồ sơ rủi ro cao nhất trên đường \textit{Cumulative Gain} (Hình~\ref{fig:4.4} khung phải) thu giữ được khoảng $65\%$ tổng số ca vỡ nợ.
 
 \begin{figure}[!htbp]
 \centering
@@ -127,8 +127,8 @@ Bảng~\ref{tab:4.2} và Hình~\ref{fig:4.5} tổng hợp kết quả thử nghi
 
 Bảng~\ref{tab:4.3} so sánh trực tiếp mô hình tuyến tính Baseline Logistic + WoE Scorecard với LightGBM tối ưu (Prior Shift) trên cùng tập \code{Validation} độc lập, cho thấy mức cải thiện rõ rệt trên các thước đo khi chuyển từ giả định cộng tính tuyến tính sang cây quyết định tăng cường:
 \begin{itemize}
-  \item Trên \textit{Give Me Some Credit}, LightGBM nâng \code{ROC-AUC} từ $0{,}8533$ lên $0{,}8630$ (\code{Gini} $+1{,}93$ điểm~\%), nâng mạnh \code{PR-AUC} thêm $+3{,}90$ điểm phần trăm ($0{,}3495 \to 0{,}3885$), giảm \code{Brier Score} từ $0{,}05029$ xuống $0{,}04938$ và giảm chi phí sai lầm từ $0{,}2184$ xuống $0{,}2115$/hồ sơ.
-  \item Trên \textit{Home Credit Default Risk}, lợi thế phi tuyến của LightGBM còn mở rộng hơn nữa: \code{ROC-AUC} tăng thêm $+2{,}23$ điểm phần trăm ($0{,}7504 \to 0{,}7727$, tương ứng \code{Gini} tăng $+4{,}46$ điểm~\% từ $0{,}5008$ lên $0{,}5454$), \code{KS} tăng $+3{,}43$ điểm~\% ($0{,}3748 \to 0{,}4091$), \code{PR-AUC} tăng $+3{,}47$ điểm~\% ($0{,}2234 \to 0{,}2581$), \code{Brier Score} giảm từ $0{,}06860$ xuống $0{,}06711$ và chi phí bình quân giảm từ $0{,}3462$ xuống $0{,}3314$/hồ sơ (tiết kiệm được $908$ đơn vị chi phí ngay trên tập \code{Validation}).
+  \item Trên \textit{Give Me Some Credit}, LightGBM nâng \code{ROC-AUC} thêm $0{,}0097$ (từ $0{,}8533$ lên $0{,}8630$, tương đương \code{Gini} tăng $0{,}0193$), nâng \code{PR-AUC} thêm $0{,}0390$ ($0{,}3495 \to 0{,}3885$), giảm \code{Brier Score} từ $0{,}05029$ xuống $0{,}04938$ và giảm chi phí sai lầm ước tính theo giả định $C_{\text{FN}} : C_{\text{FP}} = 5 : 1$ từ $0{,}2184$ xuống $0{,}2115$/hồ sơ.
+  \item Trên \textit{Home Credit Default Risk}, lợi thế phi tuyến của LightGBM thể hiện rõ hơn: \code{ROC-AUC} tăng thêm $0{,}0223$ điểm AUC (tương đương $2{,}23$ điểm phần trăm theo thang $100\%$, từ $0{,}7504$ lên $0{,}7727$; \code{Gini} tăng $0{,}0446$ từ $0{,}5008$ lên $0{,}5454$), \code{KS} tăng $0{,}0343$ ($0{,}3748 \to 0{,}4091$), \code{PR-AUC} tăng $0{,}0347$ ($0{,}2234 \to 0{,}2581$), \code{Brier Score} giảm từ $0{,}06860$ xuống $0{,}06711$ và chi phí sai lầm ước tính theo giả định $5 : 1$ giảm từ $0{,}3462$ xuống $0{,}3314$/hồ sơ (giảm $908$ đơn vị chi phí mô phỏng trên tập \code{Validation}).
 \end{itemize}
 
 \begin{table}[!htbp]
@@ -151,7 +151,7 @@ Bảng~\ref{tab:4.3} so sánh trực tiếp mô hình tuyến tính Baseline Log
 }
 \end{table}
 
-\subsection{Kết quả đánh giá độc lập trên tập Test của Bộ dữ liệu 1: Give Me Some Credit}
+\subsection{Kết quả đánh giá trên tập Test: Give Me Some Credit}
 
 Bảng~\ref{tab:4.4} trình bày trọn bộ chỉ số đánh giá cuối cùng trên tập \code{Test} độc lập ($30.000$ hồ sơ, gồm $27.995$ khách hàng trả tốt và $2.005$ khách hàng vỡ nợ) cho các mô hình thuộc nhánh mô hình chính và nhánh đối sánh nâng cao, đi kèm bộ biểu đồ $4$ góc nhìn của LightGBM tại Hình~\ref{fig:4.6} và đường cong đối sánh hiệu chỉnh Platt giữa LightGBM với TabNet tại Hình~\ref{fig:4.7}.
 
@@ -197,9 +197,9 @@ TabNet (Sau hiệu chỉnh Platt) & $0{,}1694$ & $0{,}8464$ & $0{,}3534$ & $0{,}
 \FloatBarrier
 Phân tích Bảng~\ref{tab:4.4} và Hình~\ref{fig:4.6}--\ref{fig:4.7} làm rõ ba kết quả chính trên \textit{Give Me Some Credit}. Trước hết, mô hình chính LightGBM tối ưu đạt hiệu năng cao nhất trên tất cả các chỉ số: trên tập \code{Test}, đường cong ROC màu đỏ và đường \code{Validation} nét đứt xanh trên Hình~\ref{fig:4.6} gần như trùng nhau (\code{Test ROC-AUC} $= 0{,}8581$, \code{PR-AUC} $= 0{,}3855$ gấp $5{,}77$ lần mức cơ sở $0{,}0668$, \code{Brier} thấp nhất ở mức $0{,}04963$ và tổng chi phí thấp nhất $6.543$). Ở khung dưới trái của Hình~\ref{fig:4.6}, khoảng cách tách biệt cực đại giữa hàm tích lũy khách hàng tốt (đường xanh, tăng lên gần $80\%$ ngay trước mốc $p = 0{,}06$) và khách hàng vỡ nợ (đường đỏ) đạt \code{KS} $= 0{,}5569$ tại $p = 0{,}056$, trong khi ngưỡng tối ưu chi phí $\tau^* = 0{,}1460$ dịch sang phải để hạn chế số ca cảnh báo giả trên nhóm đông khách hàng tốt.
 
-Xét riêng nhánh đối sánh cùng mặt bằng hiệu chỉnh Platt trên không gian $19$ chiều của GMSC, mạng học sâu TabNet hội tụ khá tốt (\code{ROC-AUC} $= 0{,}8464$, \code{F1} $= 0{,}4122$), song vẫn thấp hơn LightGBM ở khả năng xếp hạng tổng thể (\code{ROC-AUC} kém $-1{,}02$ điểm~\%), chất lượng phát hiện nhóm vỡ nợ (\code{PR-AUC} đạt $0{,}3534$ so với $0{,}3794$), độ chính xác xác suất (\code{Brier} $0{,}05124$ so với $0{,}04983$) và tổng chi phí sai lầm ($6.898$ so với $6.707$ của LightGBM tiêu chuẩn và $6.543$ của LightGBM tối ưu). Về chất lượng hiệu chỉnh, cả phép khử độ lệch tiên nghiệm giải tích $\Delta = 2{,}6364$ (Hình~\ref{fig:4.6} góc dưới phải, $10$ điểm phân vị từ $0{,}01$ đến $0{,}36$ bám sát đường $y = x$) lẫn Platt Scaling (Hình~\ref{fig:4.7}) đều cho xác suất dự báo sát tần suất thực tế; Platt giúp giảm nhẹ \code{Log Loss} cho cả LightGBM ($0{,}1815 \to 0{,}1813$) và TabNet ($0{,}1872 \to 0{,}1865$).
+Xét riêng nhánh đối sánh cùng quy trình hiệu chỉnh Platt trên không gian $19$ chiều của GMSC, trong cấu hình và giới hạn tài nguyên thực nghiệm của đề tài (tối đa $20.000$ mẫu và $20$ epoch trên CPU), mạng học sâu TabNet đạt \code{ROC-AUC} $= 0{,}8464$ và \code{F1} $= 0{,}4122$, thấp hơn LightGBM ở khả năng xếp hạng tổng thể (\code{ROC-AUC} thấp hơn $0{,}0102$), chất lượng phát hiện nhóm vỡ nợ (\code{PR-AUC} đạt $0{,}3534$ so với $0{,}3794$), độ chính xác xác suất (\code{Brier} $0{,}05124$ so với $0{,}04983$) và chi phí sai lầm ước tính theo giả định $C_{\text{FN}} : C_{\text{FP}} = 5 : 1$ ($6.898$ so với $6.707$ của LightGBM tiêu chuẩn và $6.543$ của LightGBM tối ưu). Về chất lượng hiệu chỉnh, cả phép khử độ lệch tiên nghiệm giải tích $\Delta = 2{,}6364$ (Hình~\ref{fig:4.6} góc dưới phải, $10$ điểm phân vị từ $0{,}01$ đến $0{,}36$ bám sát đường $y = x$) lẫn Platt Scaling (Hình~\ref{fig:4.7}) đều cho xác suất dự báo sát tần suất thực tế; Platt giúp giảm nhẹ \code{Log Loss} cho cả LightGBM ($0{,}1815 \to 0{,}1813$) và TabNet ($0{,}1872 \to 0{,}1865$).
 
-\subsection{Kết quả đánh giá độc lập trên tập Test của Bộ dữ liệu 2: Home Credit Default Risk}
+\subsection{Kết quả đánh giá trên tập Test: Home Credit Default Risk}
 
 Bảng~\ref{tab:4.5} cùng Hình~\ref{fig:4.8} và Hình~\ref{fig:4.9} trình bày kết quả đánh giá trên tập \code{Test} của \textit{Home Credit Default Risk} ($61.503$ hồ sơ, gồm $56.538$ hồ sơ lớp $0$ và $4.965$ hồ sơ lớp $1$, không gian $356$ đặc trưng số hóa tổng hợp từ $7$ bảng quan hệ).
 
@@ -239,60 +239,80 @@ TabNet (Sau hiệu chỉnh Platt) & $0{,}1414$ & $0{,}6336$ & $0{,}1388$ & $0{,}
 \end{figure}
 
 \FloatBarrier
-Kết quả thực nghiệm trên \textit{Home Credit Default Risk} làm rõ ba khía cạnh quan trọng khi không gian dữ liệu mở rộng lên hàng trăm biến đa bảng. Thứ nhất, việc kết hợp cân bằng trọng số lớp với điều chuẩn cây nông phát huy hiệu quả rõ nét: mô hình chính LightGBM tối ưu ($816$ cây nông $15$ lá + trọng số mẫu + khử độ lệch tiên nghiệm $\Delta = 2{,}4325$) tiếp tục dẫn đầu rõ rệt trên tập \code{Test} với \code{ROC-AUC} $= 0{,}7760$ (\code{Gini} $= 0{,}5521$), \code{PR-AUC} $= 0{,}2729$ (gấp $3{,}38$ lần tỷ lệ vỡ nợ cơ sở $8{,}07\%$), \code{KS} $= 0{,}4157$, \code{Brier} thấp nhất $0{,}06655$, \code{Log Loss} thấp nhất $0{,}2407$ và tổng chi phí thấp nhất $19.992$. Kết quả trên tập \code{Test} không bị suy giảm so với tập \code{Validation} (\code{Test ROC-AUC} đạt $0{,}7760$ so với \code{Val ROC-AUC} $0{,}7727$), cho thấy mô hình tổng quát hóa ổn định trên không gian $356$ đặc trưng đa bảng.
+Kết quả thực nghiệm trên \textit{Home Credit Default Risk} làm rõ ba khía cạnh quan trọng khi không gian dữ liệu mở rộng lên hàng trăm biến đa bảng. Trước hết, việc kết hợp cân bằng trọng số lớp với điều chuẩn cây nông cho kết quả tốt hơn trong thực nghiệm: mô hình chính LightGBM tối ưu ($816$ cây nông $15$ lá + trọng số mẫu + khử độ lệch tiên nghiệm $\Delta = 2{,}4325$) đạt kết quả cao nhất trong nhóm mô hình đánh giá trên tập \code{Test} với \code{ROC-AUC} $= 0{,}7760$ (\code{Gini} $= 0{,}5521$), \code{PR-AUC} $= 0{,}2729$ (gấp $3{,}38$ lần tỷ lệ vỡ nợ cơ sở $8{,}07\%$), \code{KS} $= 0{,}4157$, \code{Brier} thấp nhất $0{,}06655$, \code{Log Loss} thấp nhất $0{,}2407$ và chi phí sai lầm ước tính theo giả định $C_{\text{FN}} : C_{\text{FP}} = 5 : 1$ thấp nhất ở mức $19.992$. Kết quả trên tập \code{Test} không suy giảm so với tập \code{Validation} (\code{Test ROC-AUC} đạt $0{,}7760$ so với \code{Val ROC-AUC} $0{,}7727$), cho thấy mô hình tổng quát hóa ổn định trên không gian $356$ đặc trưng đa bảng.
 
-Thứ hai, mạng học sâu TabNet suy giảm hiệu năng đáng kể trên dữ liệu đa bảng thưa khi chỉ đạt \code{Test ROC-AUC} $= 0{,}6336$ (\code{Gini} $= 0{,}2672$, thấp hơn LightGBM trên $50\%$), \code{PR-AUC} $= 0{,}1388$ và tổng chi phí lên tới $24.168$ (cao hơn LightGBM tối ưu $+4.176$ đơn vị chi phí, tức tốn kém hơn $20{,}89\%$). Ngoài giới hạn ngân sách huấn luyện ($20.000$ mẫu và $64$ đặc trưng trong $20$ epoch trên CPU), nguyên nhân chính là ma trận đặc trưng của \textit{Home Credit} chứa tới $88$ cờ báo thiếu nhị phân và $125$ cột one-hot thưa xen lẫn các biến tỷ số lệch phải. Đây là dạng không gian đặc trưng rời rạc và bất liên tục mà cây quyết định tách theo ngưỡng trục xử lý phù hợp hơn nhiều so với mặt nạ chú ý tuyến tính của TabNet. Trên Hình~\ref{fig:4.9}, đường xác suất thô của TabNet bị vọt lên quá cao ở miền $\hat{p} > 0{,}25$ và bước Platt đã uốn đường cong sát lại đường chéo $45^\circ$, giúp giảm $386$ đơn vị chi phí ($24.554 \to 24.168$).
+Tiếp theo, trong cấu hình và giới hạn tài nguyên thực nghiệm của đề tài (tối đa $20.000$ mẫu huấn luyện, $64$ đặc trưng đầu vào và $20$ epoch trên CPU), TabNet đạt \code{Test ROC-AUC} $= 0{,}6336$ (\code{Gini} $= 0{,}2672$), \code{PR-AUC} $= 0{,}1388$ và chi phí sai lầm ước tính theo giả định $5 : 1$ ở mức $24.168$ (cao hơn LightGBM tối ưu $+4.176$ đơn vị chi phí mô phỏng, tức cao hơn $20{,}89\%$). Ngoài giới hạn về số mẫu và số epoch, ma trận đặc trưng của \textit{Home Credit} chứa tới $88$ cờ báo thiếu nhị phân và $125$ cột one-hot thưa xen lẫn các biến tỷ số lệch phải, nên cây quyết định tách theo ngưỡng trục khai thác hiệu quả hơn so với cấu hình TabNet thu gọn này. Trên Hình~\ref{fig:4.9}, đường xác suất thô của TabNet bị vọt lên cao ở miền $\hat{p} > 0{,}25$ và bước Platt đã kéo đường cong gần lại đường chéo $45^\circ$, giúp giảm $386$ đơn vị chi phí mô phỏng ($24.554 \to 24.168$).
 
-Thứ ba, việc mọi mô hình đều đạt \code{ROC-AUC} trên \textit{Give Me Some Credit} cao hơn khoảng $+0{,}08$ đến $+0{,}21$ so với \textit{Home Credit} thống nhất với phân tích $\text{IV}$ ở Chương~2. Bộ dữ liệu GMSC đo lường hành vi trên các tài khoản đang vận hành với chuỗi biến trễ hạn gần nhất có tín hiệu trực tiếp ($\text{IV} > 0{,}60$), còn \textit{Home Credit} thẩm định khách hàng mỏng lịch sử ngân hàng ngay tại khâu mở khoản vay mới với gần $25\%$ ô dữ liệu bảng chính bị khuyết, buộc thuật toán phải kết hợp hàng trăm tín hiệu thành phần có $\text{IV}$ vừa và nhỏ ($\le 0{,}3350$).
+Cuối cùng, việc mọi mô hình đều đạt \code{ROC-AUC} trên \textit{Give Me Some Credit} cao hơn khoảng $0{,}08$ đến $0{,}21$ so với \textit{Home Credit} có sự tương đồng với phân tích $\text{IV}$ ở Chương~2. Bộ dữ liệu GMSC đo lường hành vi trên các tài khoản đang vận hành với chuỗi biến trễ hạn gần nhất có tín hiệu trực tiếp ($\text{IV} > 0{,}60$), còn \textit{Home Credit} thẩm định khách hàng mỏng lịch sử ngân hàng ngay tại khâu mở khoản vay mới với gần $25\%$ ô dữ liệu bảng chính bị khuyết, buộc thuật toán phải kết hợp hàng trăm tín hiệu thành phần có $\text{IV}$ vừa và nhỏ ($\le 0{,}3350$).
 
-\subsection{So sánh tổng hợp đa tiêu chí và đánh giá lựa chọn mô hình tối ưu cho đề tài}
+\subsection{So sánh các mô hình theo nhiều tiêu chí và lựa chọn mô hình phù hợp}
 
-Để trả lời câu hỏi trọng tâm của đề tài là ``Mô hình nào tối ưu và phù hợp nhất cho bài toán đánh giá rủi ro tín dụng?'', Bảng~\ref{tab:4.6} tổng hợp đối sánh cả ba họ mô hình theo bảy tiêu chí kỹ thuật và nghiệp vụ rút ra từ thực nghiệm.
+Do mô hình cơ sở Baseline Scorecard chỉ được đánh giá trên tập \code{Validation} (chưa mở khóa trên tập \code{Test}), để tránh so sánh chéo giữa các tập dữ liệu khác nhau, quá trình tổng hợp đa tiêu chí được tách thành hai bảng độc lập: Bảng~\ref{tab:4.6a} đối chiếu trực tiếp trên tập \code{Validation} (giữa Baseline Scorecard và LightGBM tối ưu) và Bảng~\ref{tab:4.6b} đối chiếu trên tập \code{Test} (giữa LightGBM tối ưu và TabNet sau hiệu chỉnh Platt).
 
 \begin{table}[!htbp]
 \centering
-\caption{Ma trận đối sánh tổng hợp đa tiêu chí giữa ba họ mô hình thực nghiệm trong đề tài}
-\label{tab:4.6}
+\caption{Đối sánh đa tiêu chí trên tập \code{Validation} giữa Baseline Scorecard và LightGBM tối ưu}
+\label{tab:4.6a}
 \scriptsize
-\setlength{\tabcolsep}{3.5pt}
+\setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.24}
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.18\textwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
 \toprule
-\textbf{Tiêu chí đánh giá} & \textbf{Baseline: Logistic + Fold-safe WoE Scorecard} & \textbf{Mô hình chính: LightGBM tối ưu + Prior Shift} & \textbf{Đối sánh Deep Tabular: TabNet + Platt} \\
+\textbf{Tiêu chí đối chiếu (\code{Validation})} & \textbf{Baseline: Logistic + Fold-safe WoE Scorecard} & \textbf{LightGBM tối ưu + Prior Shift} \\
 \midrule
-1. Năng lực xếp hạng rủi ro (\code{ROC-AUC / KS}) & Khá -- Tốt trên dữ liệu ít biến (\code{Val AUC = 0,8533} GMSC); hạn chế hơn trên dữ liệu đa bảng (\code{Val AUC = 0,7504} HC) & Cao nhất trên cả hai bộ dữ liệu (\code{Val AUC = 0,8630 / 0,7727}; \code{Test AUC = 0,8581 / 0,7760}, \code{Test KS = 0,5569 / 0,4157}) & Tiệm cận trên dữ liệu gọn (\code{Test AUC = 0,8464} GMSC) nhưng kém xa trên dữ liệu đa bảng (\code{Test AUC = 0,6336} HC) \\
+1. Phạm vi tập đánh giá & Chỉ đánh giá trên \code{Validation} (\& 5-Fold CV); \textit{chưa đánh giá trên \code{Test}} & Đánh giá trên cả \code{Validation} (đối chiếu tại bảng này) và \code{Test} (Bảng~\ref{tab:4.6b}) \\
 \midrule
-2. Phát hiện nhóm vỡ nợ thiểu số (\code{PR-AUC}) & Trung bình khá (\code{Val PR-AUC = 0,3495} GMSC; \code{0,2234} HC) & Cao nhất ở cả hai bộ dữ liệu (\code{Val PR-AUC = 0,3885 / 0,2581}; \code{Test PR-AUC = 0,3855 / 0,2729}) & Thấp hơn rõ rệt (\code{Test PR-AUC = 0,3534} GMSC; chỉ đạt \code{0,1388} trên HC) \\
+2. Xếp hạng rủi ro (\code{Val ROC-AUC / KS}) & GMSC: \code{0,8533} / \code{0,5570}; HC: \code{0,7504} / \code{0,3748} & GMSC: \code{0,8630} / \code{0,5678}; HC: \code{0,7727} / \code{0,4091} \\
 \midrule
-3. Chất lượng xác suất \& Chi phí ($5\text{FN}+\text{FP}$) & Rất tốt sau hiệu chỉnh Isotonic / Sigmoid (\code{Val Cost/mẫu = 0,2184} GMSC; \code{0,3462} HC) & Brier Score thấp nhất (\code{Test Brier = 0,04963 / 0,06655}) và Chi phí thấp nhất (\code{0,2181} GMSC; \code{0,3251} HC) & Sai số xác suất và chi phí cao nhất (\code{Test Brier = 0,05124 / 0,07271}; \code{Cost/mẫu = 0,2299 / 0,3930}) \\
+3. Phát hiện nhóm vỡ nợ (\code{Val PR-AUC}) & GMSC: \code{0,3495}; HC: \code{0,2234} & GMSC: \code{0,3885}; HC: \code{0,2581} \\
 \midrule
-4. Nắm bắt tương tác phi tuyến \& Biến khuyết & Hạn chế: cộng tính tuyến tính trên WoE, phải loại biến cộng tuyến đảo dấu ($18 / 159$ biến HC) & Hiệu quả cao: tự động tổ hợp phi tuyến bậc cao trên cả $356$ đặc trưng, khai thác trực tiếp cờ báo thiếu \& one-hot & Nhạy cảm thang đo, bắt buộc chuẩn hóa không khuyết (\code{StandardScaler}) và kém bền vững với biến one-hot thưa \\
+4. Xác suất \& Chi phí ước tính ($5 : 1$) & \code{Brier}: \code{0,05029} (GMSC), \code{0,06860} (HC); Chi phí/mẫu: \code{0,2184} (GMSC), \code{0,3462} (HC) & \code{Brier}: \code{0,04938} (GMSC), \code{0,06711} (HC); Chi phí/mẫu: \code{0,2115} (GMSC), \code{0,3314} (HC) \\
 \midrule
-5. Hiệu quả tài nguyên \& Thời gian CPU & Nhẹ khi suy luận; duyệt lưới \code{5-Fold CV} $192$ cấu hình mất $\sim 2{,}7$ phút (GMSC) và $\sim 17{,}6$ phút (HC) & Rất nhanh và mở rộng tốt: cấu hình tối ưu chỉ mất $2{,}20$ giây (GMSC) và $9{,}54$ phút cho $184.506 \times 356$ ma trận HC & Tốn tài nguyên nhất trên CPU: phải cắt giảm xuống $\le 20.000$ mẫu và $\le 64$ biến mới chạy khả thi \\
+5. Tính minh bạch \& Chi phí tính toán & Minh bạch nội tại cao nhất (bảng điểm nguyên \& Top~3 lý do trừ điểm); duyệt lưới 5-Fold CV mất $\sim 2{,}7$ phút (GMSC) và $\sim 17{,}6$ phút (HC) & Giải thích hậu nghiệm bằng \code{\% Gain} và \code{TreeSHAP}; cấu hình tối ưu chạy $2{,}20$ giây (GMSC) và $9{,}54$ phút (HC) trên toàn bộ tập \code{Train} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Đối sánh đa tiêu chí trên tập \code{Test} giữa LightGBM tối ưu và TabNet (hậu hiệu chỉnh Platt)}
+\label{tab:4.6b}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Tiêu chí đối chiếu (\code{Test})} & \textbf{LightGBM tối ưu + Prior Shift} & \textbf{TabNet + Platt (giới hạn $\le 20.000$ mẫu, $\le 64$ biến, $20$ epoch CPU)} \\
 \midrule
-6. Tính minh bạch \& Khả năng giải thích & Minh bạch nội tại cao nhất (White-box): quy đổi trực tiếp ra bảng cộng điểm nguyên \& Top $3$ \code{Reason Codes} & Giải thích hậu nghiệm chính xác: kết hợp độ quan trọng \code{\% Gain} toàn cục và phân rã TreeSHAP cục bộ từng hồ sơ & Có mặt nạ chú ý nội tại nhưng khó chuyển thành quy tắc nghiệp vụ ổn định khi hiệu năng thấp \\
+1. Xếp hạng rủi ro (\code{Test ROC-AUC / KS}) & GMSC: \code{0,8581} / \code{0,5569}; HC: \code{0,7760} / \code{0,4157} & GMSC: \code{0,8464} / \code{0,5446}; HC: \code{0,6336} / \code{0,1891} \\
 \midrule
-7. Độ ổn định chống quá khớp (\code{Val} $\to$ \code{Test}) & Ổn định cao nhờ gộp giỏ đơn điệu, phạt $L_1$ mạnh ($C = 0{,}01$) và quy tắc \textit{One-Standard-Error} & Rất bền vững nhờ cây nông $15$ lá, lá tối thiểu $100$ mẫu, phạt $L_1/L_2$ và dừng sớm (\code{Val} và \code{Test} chênh $< 0{,}005$) & Dễ dao động và thiếu mẫu đại diện khi không gian đặc trưng mở rộng \\
+2. Phát hiện nhóm vỡ nợ (\code{Test PR-AUC}) & GMSC: \code{0,3855}; HC: \code{0,2729} & GMSC: \code{0,3534}; HC: \code{0,1388} \\
+\midrule
+3. Xác suất \& Chi phí ước tính ($5 : 1$) & \code{Brier}: \code{0,04963} (GMSC), \code{0,06655} (HC); Chi phí/mẫu: \code{0,2181} (GMSC), \code{0,3251} (HC) & \code{Brier}: \code{0,05124} (GMSC), \code{0,07271} (HC); Chi phí/mẫu: \code{0,2299} (GMSC), \code{0,3930} (HC) \\
+\midrule
+4. Xử lý tương tác phi tuyến \& Biến khuyết & Tổ hợp phi tuyến trên toàn bộ $19$ / $356$ đặc trưng, khai thác trực tiếp cờ báo thiếu \& one-hot & Nhạy cảm thang đo, yêu cầu chuẩn hóa \code{StandardScaler} và phải cắt giảm đặc trưng trên HC \\
+\midrule
+5. Độ ổn định (\code{Val} $\to$ \code{Test}) & Ổn định nhờ cây nông $15$ lá, lá $\ge 100$ mẫu, phạt $L_1/L_2$ và dừng sớm (\code{Val}--\code{Test} chênh $< 0{,}005$) & Dễ suy giảm hiệu năng khi không gian đặc trưng đa bảng mở rộng trong ngân sách CPU giới hạn \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 \medskip
-\noindent\textbf{Kết luận lựa chọn mô hình tối ưu nhất cho đề tài:}
+\noindent\textbf{Kết luận lựa chọn mô hình phù hợp nhất cho đề tài:}
 
-Mô hình LightGBM cấu hình cây nông điều chuẩn chặt (\code{shallow\_regularized}: $15$ lá, $\ge 100$ mẫu/lá, điều chuẩn kép $L_1/L_2$), huấn luyện có trọng số cân bằng lớp kết hợp khử độ lệch log-odds tiên nghiệm giải tích $\Delta = \ln(\omega_1/\omega_0)$, chọn ngưỡng quyết định theo chi phí trên tập kiểm định và tích hợp giải thích TreeSHAP là giải pháp tối ưu và phù hợp nhất cho đề tài.
+LightGBM cấu hình cây nông điều chuẩn chặt (\code{shallow\_regularized}: $15$ lá, $\ge 100$ mẫu/lá, điều chuẩn kép $L_1/L_2$), huấn luyện có trọng số cân bằng lớp kết hợp khử độ lệch log-odds tiên nghiệm giải tích $\Delta = \ln(\omega_1/\omega_0)$, chọn ngưỡng quyết định theo chi phí mô phỏng trên tập \code{Validation} và tích hợp giải thích TreeSHAP là mô hình phù hợp nhất trong phạm vi thực nghiệm và các giả định của đề tài. Tuy nhiên, do Baseline Scorecard chưa được đánh giá trên tập \code{Test}, kết luận đối sánh với Scorecard chỉ giới hạn trên tập \code{Validation}, còn kết luận đối sánh với TabNet chỉ áp dụng trong cấu hình giới hạn tài nguyên CPU của đề tài.
 
 \medskip
 \textit{Ba luận cứ chính cho lựa chọn này gồm:}
 \begin{enumerate}
-  \item \textbf{Ưu thế nhất quán về năng lực dự báo và chi phí:} LightGBM tối ưu xếp hạng nhất trên các thước đo (\code{ROC-AUC}, \code{Gini}, \code{KS}, \code{PR-AUC}, \code{Brier Score}, \code{Log Loss}) và mang lại tổng chi phí sai lầm thấp nhất trên cả hai bộ dữ liệu có cấu trúc khác nhau (bảng đơn $10$ biến gốc và đa bảng quan hệ $7$ bảng), thể hiện khả năng thích nghi ổn định.
-  \item \textbf{Cân bằng giữa năng lực phi tuyến và khả năng giải thích thực tiễn:} Nhờ thuật toán \code{TreeSHAP} tính chính xác đóng góp log-odds trong thời gian đa thức và được tích hợp lên giao diện RiskLab, mô hình khắc phục hạn chế khó giải thích của mô hình cây, cung cấp rõ Top $3$ yếu tố tăng/giảm rủi ro cho từng hồ sơ cụ thể bên cạnh xác suất vỡ nợ đã hiệu chỉnh sát thực tế.
-  \item \textbf{Vai trò đối chứng của mô hình Baseline Scorecard:} Trong các kịch bản dữ liệu gọn ít chiều như \textit{Give Me Some Credit}, mô hình Logistic + Fold-safe WoE Scorecard chỉ với $6$ biến đã đạt tới $98{,}9\%$ mức \code{ROC-AUC} của LightGBM trên tập \code{Validation} ($0{,}8533$ so với $0{,}8630$) kèm bảng điểm nguyên minh bạch; do đó Scorecard đóng vai trò chuẩn đối chứng (Benchmark) và phương án dự phòng dễ giải trình đặt cạnh mô hình chủ lực LightGBM. Ngược lại, kiến trúc học sâu TabNet chưa phù hợp để triển khai trên bài toán tín dụng đa bảng trong điều kiện hạ tầng tính toán tiêu chuẩn.
+  \item \textbf{Hiệu năng dự báo và chi phí mô phỏng cao nhất trên từng tập đối chiếu tương ứng:} Trên tập \code{Validation} (Bảng~\ref{tab:4.6a}), LightGBM tối ưu vượt Baseline Scorecard trên các chỉ số \code{ROC-AUC}, \code{PR-AUC}, \code{KS}, \code{Brier Score} và chi phí ước tính $5 : 1$. Trên tập \code{Test} (Bảng~\ref{tab:4.6b}), LightGBM tối ưu đạt kết quả cao hơn TabNet (trong cấu hình giới hạn $20.000$ mẫu và $64$ đặc trưng) trên toàn bộ các chỉ số đo lường ở cả hai bộ dữ liệu.
+  \item \textbf{Cân bằng giữa năng lực phi tuyến và khả năng giải thích thực tiễn:} Nhờ thuật toán \code{TreeSHAP} tính chính xác đóng góp log-odds trong thời gian đa thức và được tích hợp lên bảng điều khiển RiskLab, mô hình khắc phục hạn chế khó giải thích của mô hình cây, cung cấp rõ Top $3$ yếu tố tăng/giảm rủi ro cho từng hồ sơ cụ thể bên cạnh xác suất vỡ nợ đã hiệu chỉnh.
+  \item \textbf{Vai trò đối chứng của mô hình Baseline Scorecard:} Trên dữ liệu ít chiều như \textit{Give Me Some Credit}, mô hình Logistic + Fold-safe WoE Scorecard chỉ với $6$ biến đã đạt tới $98{,}9\%$ mức \code{ROC-AUC} của LightGBM trên tập \code{Validation} ($0{,}8533$ so với $0{,}8630$) kèm bảng điểm nguyên minh bạch; do đó Scorecard đóng vai trò chuẩn đối chứng và phương án dự phòng dễ giải trình đặt cạnh mô hình chủ lực LightGBM.
 \end{enumerate}
 
 \section{Phân tích lỗi chuyên sâu, giải thích mô hình và kiểm toán công bằng}
 
-\subsection{Phân tích Ma trận nhầm lẫn, chân dung quần thể lỗi và các ca dự đoán sai điển hình}
+\subsection{Phân tích ma trận nhầm lẫn và các trường hợp dự đoán sai điển hình}
 
 \subsubsection{a) Tác động của tối ưu ngưỡng quyết định theo chi phí lên Ma trận nhầm lẫn}
 
@@ -313,9 +333,9 @@ Hình~\ref{fig:4.10} và Hình~\ref{fig:4.11} trình bày đường cong chi ph�
 \end{figure}
 
 \FloatBarrier
-Số liệu ma trận nhầm lẫn trên Hình~\ref{fig:4.10}--\ref{fig:4.11} cho thấy sự cải thiện rõ rệt khi đặt ngưỡng cắt đúng theo cấu trúc chi phí bất đối xứng. Trên \textit{Give Me Some Credit} ($2.005$ ca vỡ nợ thực tế), ngưỡng mặc định $\tau = 0{,}50$ bỏ lọt tới $\text{FN} = 1.664 / 2.005$ ca nợ xấu (\code{Recall} chỉ đạt $17{,}01\%$). Khi hạ ngưỡng về điểm cực tiểu chi phí $\tau^* = 0{,}1460$, số ca vỡ nợ phát hiện đúng tăng gấp $3{,}37$ lần từ $341$ lên $\text{TP} = 1.149$ ca (\code{Recall} đạt $57{,}31\%$, giảm $808$ khoản nợ xấu bị lọt xuống $\text{FN} = 856$). Đồng thời, mô hình vẫn phê duyệt đúng cho $\text{TN} = 25.732 / 27.995$ khách hàng tốt ($91{,}92\%$), nâng \code{F1} từ $0{,}2641$ lên $0{,}4242$ và cắt giảm $23{,}53\%$ tổng chi phí sai lầm ($8.556 \to 6.543$).
+Số liệu ma trận nhầm lẫn trên Hình~\ref{fig:4.10}--\ref{fig:4.11} cho thấy tác động rõ nét khi đặt ngưỡng cắt theo cấu trúc chi phí sai lầm ước tính với giả định $C_{\text{FN}} : C_{\text{FP}} = 5 : 1$. Trên \textit{Give Me Some Credit} ($2.005$ ca vỡ nợ thực tế), ngưỡng mặc định $\tau = 0{,}50$ bỏ lọt tới $\text{FN} = 1.664 / 2.005$ ca nợ xấu (\code{Recall} chỉ đạt $17{,}01\%$). Khi hạ ngưỡng về điểm cực tiểu chi phí mô phỏng $\tau^* = 0{,}1460$, số ca vỡ nợ phát hiện đúng tăng gấp $3{,}37$ lần từ $341$ lên $\text{TP} = 1.149$ ca (\code{Recall} đạt $57{,}31\%$, giảm $808$ khoản nợ xấu bị lọt xuống $\text{FN} = 856$). Đồng thời, mô hình vẫn phê duyệt đúng cho $\text{TN} = 25.732 / 27.995$ khách hàng tốt ($91{,}92\%$), nâng \code{F1} từ $0{,}2641$ lên $0{,}4242$ và giảm $23{,}53\%$ tổng chi phí mô phỏng theo giả định $5 : 1$ ($8.556 \to 6.543$; cần lưu ý đây là tỷ lệ giảm của chi phí mô phỏng chứ không phải số tiền tiết kiệm thực tế).
 
-Trên \textit{Home Credit Default Risk} ($4.965$ ca vỡ nợ thực tế), tại $\tau = 0{,}50$ bộ phân loại suy giảm mạnh khả năng phát hiện rủi ro khi chỉ bắt được $\text{TP} = 85$ ca vỡ nợ (\code{Recall} $= 1{,}71\%$, \code{F1} $= 0{,}0334$) và bỏ lọt tới $\text{FN} = 4.880$ ca nợ xấu ($98{,}29\%$). Khi chuyển sang ngưỡng tối ưu $\tau^* = 0{,}1500$, số ca vỡ nợ phát hiện đúng tăng gấp $25{,}0$ lần lên $\text{TP} = 2.127$ ca (\code{Recall} $= 42{,}84\%$, \code{F1} tăng lên $0{,}3299$), giữ tỷ lệ phê duyệt đúng khách hàng tốt ở mức $89{,}74\%$ ($\text{TN} = 50.736$, $\text{FP} = 5.802$) và giảm $18{,}22\%$ tổng chi phí sai lầm ($24.446 \to 19.992$). Trên cả hai đồ thị bên trái, điểm cực tiểu của đường cong chi phí trên tập \code{Validation} khớp rất sát với đáy thực tế trên tập \code{Test}, xác nhận ngưỡng $\tau^*$ không bị quá khớp.
+Trên \textit{Home Credit Default Risk} ($4.965$ ca vỡ nợ thực tế), tại $\tau = 0{,}50$ bộ phân loại suy giảm mạnh khả năng phát hiện rủi ro khi chỉ bắt được $\text{TP} = 85$ ca vỡ nợ (\code{Recall} $= 1{,}71\%$, \code{F1} $= 0{,}0334$) và bỏ lọt tới $\text{FN} = 4.880$ ca nợ xấu ($98{,}29\%$). Khi chuyển sang ngưỡng tối ưu $\tau^* = 0{,}1500$, số ca vỡ nợ phát hiện đúng tăng gấp $25{,}0$ lần lên $\text{TP} = 2.127$ ca (\code{Recall} $= 42{,}84\%$, \code{F1} tăng lên $0{,}3299$), giữ tỷ lệ phê duyệt đúng khách hàng tốt ở mức $89{,}74\%$ ($\text{TN} = 50.736$, $\text{FP} = 5.802$) và giảm $18{,}22\%$ tổng chi phí mô phỏng theo giả định $5 : 1$ ($24.446 \to 19.992$, không phải số tiền tiết kiệm thực tế). Trên cả hai đồ thị bên trái, điểm cực tiểu của đường cong chi phí trên tập \code{Validation} khớp rất sát với đáy thực tế trên tập \code{Test}, xác nhận ngưỡng $\tau^*$ không bị quá khớp.
 
 \subsubsection{b) Phân tích thống kê chân dung bốn nhóm dự đoán (\code{TN, FP, FN, TP}) trên toàn bộ tập Test}
 
@@ -402,7 +422,7 @@ Home Credit\newline \code{SK\_ID = 418340} & FP (Lỗi loại I)\newline (\code{
 \end{table}
 
 \FloatBarrier
-\subsection{Đối chiếu giải thích mô hình toàn cục: Biên độ điểm Scorecard, Feature Importance và TreeSHAP}
+\subsection{Đối chiếu các phương pháp giải thích mô hình: Scorecard, Gain và TreeSHAP}
 
 Một yêu cầu kiểm định quan trọng là đối chiếu xem các nhân tố rủi ro mà mô hình cây phi tuyến LightGBM học được có thống nhất với cấu trúc điểm của mô hình tuyến tính Scorecard hay không. Hình~\ref{fig:4.12} -- Hình~\ref{fig:4.13} biểu diễn sức phân biệt $\text{IV}$ đặt cạnh biên độ điểm đóng góp (\code{Max - Min điểm} giữa giỏ tốt nhất và xấu nhất) của các đặc trưng trong Baseline Scorecard; Bảng~\ref{tab:4.9} cùng Hình~\ref{fig:4.14} -- Hình~\ref{fig:4.15} thống kê Top đặc trưng theo tỷ trọng \code{\% Gain} của LightGBM tối ưu; và Hình~\ref{fig:4.16} -- Hình~\ref{fig:4.17} trình bày phân bố giá trị TreeSHAP trên tập \code{Test} của nhánh đối sánh nâng cao.
 
@@ -476,7 +496,7 @@ Ba góc nhìn giải thích độc lập (Scorecard Points, LightGBM Gain và Tr
 
 Trên \textit{Home Credit Default Risk}, cả Scorecard (Hình~\ref{fig:4.13}, với biên độ điểm $\approx 40$--$41$ điểm cho \code{EXT\_SOURCE\_2}, \code{EXT\_SOURCE\_3} và $\approx 31$ điểm cho \code{EXT\_SOURCE\_1}), LightGBM Gain ($36{,}37\%$ tổng Gain cho cụm ba biến \code{EXT\_SOURCE}, Hình~\ref{fig:4.15}) và TreeSHAP (Hình~\ref{fig:4.17}) đều xác nhận ba điểm tín dụng ngoại sinh là nhóm đặc trưng phân loại quan trọng nhất. Ưu thế rõ rệt của LightGBM đến từ khả năng kết hợp đồng thời \code{age\_years} và \code{AMT\_GOODS\_PRICE} (hai biến bị loại khỏi Scorecard do cộng tuyến đảo dấu) cùng nhóm đặc trưng hành vi đa bảng như \code{installments\_late\_rate}, \code{credit\_goods\_ratio}, \code{bureau\_debt\_to\_credit} và \code{card\_utilization} trong Top $10$ Gain. Chiều màu trên Hình~\ref{fig:4.16}--\ref{fig:4.17} phù hợp với trực giác tài chính: mức sử dụng hạn mức cao, tần suất quá hạn dày, tỷ lệ trả góp trễ cao và tỷ số vay vượt giá hàng đẩy log-odds vỡ nợ sang dương; ngược lại, điểm \code{EXT\_SOURCE} cao, tuổi lớn và thâm niên làm việc dài kéo rủi ro dự đoán sang âm. Cần lưu ý rằng giá trị SHAP phản ánh đóng góp trên không gian log-odds của LightGBM trước bước Platt Scaling và không mang hàm ý nhân quả.
 
-\subsection{Kiểm toán độ chênh lệch theo phân nhóm khách hàng (Fairness Audit)}
+\subsection{Phân tích chênh lệch kết quả theo nhóm khách hàng (Fairness Audit)}
 
 Bảng~\ref{tab:4.10} cùng bốn biểu đồ tại Hình~\ref{fig:4.18} -- Hình~\ref{fig:4.21} tổng hợp đầy đủ kết quả kiểm toán mô hình LightGBM đã hiệu chỉnh Platt trên tập \code{Test} theo toàn bộ các lát cắt phân nhóm sẵn có: nhóm tuổi (\code{age\_group} trên cả hai bộ dữ liệu), giới tính (\code{gender}) và xếp hạng vùng cư trú (\code{region\_rating} trên \textit{Home Credit}).
 
@@ -550,6 +570,6 @@ Home Credit (\code{region\_rating}) & Vùng hạng \code{1} & $6.442$ & $4{,}70$
 \end{figure}
 
 \FloatBarrier
-Từ Bảng~\ref{tab:4.10} và Hình~\ref{fig:4.18}--\ref{fig:4.21}, có thể rút ra hai nhận xét về tính công bằng thống kê. Trước hết là sự đánh đổi tự nhiên giữa hiệu chỉnh xác suất chuẩn (\textit{Calibration}) và đồng đều tỷ lệ phê duyệt (\textit{Demographic Parity}) khi tỷ lệ vỡ nợ cơ sở khác nhau giữa các nhóm. Trên cả hai bộ dữ liệu, tỷ lệ phê duyệt mô phỏng tăng dần theo độ tuổi, từ $75{,}71\%$ ở nhóm trẻ lên $96{,}07\%$--$99{,}09\%$ ở nhóm từ $65$ tuổi trở lên (biên độ lệch $20{,}35$ và $23{,}38$ điểm~\%). Trên \textit{Home Credit}, tỷ lệ phê duyệt ở Nữ cao hơn Nam $7{,}39$ điểm~\% ($91{,}12\%$ so với $83{,}73\%$) và vùng hạng \code{1} cao hơn vùng hạng \code{3} là $14{,}35$ điểm~\% ($95{,}28\%$ so với $80{,}93\%$). Đối chiếu cột tỷ lệ vỡ nợ thực tế cho thấy các khoảng cách này phản ánh trực tiếp sự khác biệt về tần suất vỡ nợ gốc trong dữ liệu lịch sử: nhóm dưới $25$ tuổi vỡ nợ khoảng $11{,}8\%$ (cao gấp $3{,}3$--$4{,}6$ lần nhóm $\ge 65$ tuổi), Nam vỡ nợ $10{,}17\%$ so với Nữ $6{,}99\%$, và vùng hạng \code{3} vỡ nợ $11{,}00\%$ so với $4{,}70\%$ ở vùng hạng \code{1}.
+Từ Bảng~\ref{tab:4.10} và Hình~\ref{fig:4.18}--\ref{fig:4.21}, phần phân tích chênh lệch theo nhóm khách hàng cho thấy hai điểm đáng chú ý. Trước hết là sự khác biệt về tỷ lệ phê duyệt mô phỏng giữa các phân nhóm khi áp dụng một ngưỡng xác suất đã hiệu chỉnh chung. Tỷ lệ phê duyệt nhìn chung có xu hướng cao hơn ở các nhóm tuổi lớn, tuy nhiên không tăng liên tục giữa tất cả các nhóm; riêng trên \textit{Give Me Some Credit}, tỷ lệ phê duyệt ở nhóm dưới $25$ tuổi là $79{,}41\%$, cao hơn nhóm $25$--$35$ tuổi ($75{,}71\%$), sau đó tăng dần lên $96{,}07\%$ ở nhóm từ $65$ tuổi trở lên (biên độ lệch $20{,}35$ điểm~\%). Đối với \textit{Home Credit Default Risk}, tỷ lệ phê duyệt tăng từ $75{,}71\%$ ở nhóm dưới $25$ tuổi lên $99{,}09\%$ ở nhóm từ $65$ tuổi trở lên (biên độ lệch $23{,}38$ điểm~\%). Ngoài ra, trên \textit{Home Credit}, tỷ lệ phê duyệt ở Nữ cao hơn Nam $7{,}39$ điểm~\% ($91{,}12\%$ so với $83{,}73\%$) và vùng hạng \code{1} cao hơn vùng hạng \code{3} là $14{,}35$ điểm~\% ($95{,}28\%$ so với $80{,}93\%$). Đối chiếu cột tỷ lệ vỡ nợ thực tế cho thấy các khoảng cách này có mối liên hệ với sự khác biệt về tỷ lệ vỡ nợ quan sát được giữa các nhóm trong tập dữ liệu: nhóm trẻ có tỷ lệ vỡ nợ khoảng $11{,}7\%$--$11{,}9\%$ (cao gấp $3{,}3$--$4{,}6$ lần nhóm $\ge 65$ tuổi), Nam vỡ nợ $10{,}17\%$ so với Nữ $6{,}99\%$, và vùng hạng \code{3} vỡ nợ $11{,}00\%$ so với $4{,}70\%$ ở vùng hạng \code{1}.
 
-Nhận xét thứ hai nằm ở sự đánh đổi giữa \code{TPR} và \code{FPR} theo phân nhóm khi dùng chung một ngưỡng cắt toàn cục $\tau^*$. Các phân nhóm có tỷ lệ rủi ro nền cao hơn (khách hàng trẻ, nam giới, vùng hạng \code{3}) được phát hiện nợ xấu với độ nhạy \code{TPR} cao hơn nhưng cũng chịu tỷ lệ từ chối nhầm \code{FPR} lớn hơn. Ngược lại, ở nhóm từ $65$ tuổi trở lên trên \textit{Home Credit}, do xác suất dự báo phần lớn rất nhỏ nên \code{FPR} chỉ ở mức $0{,}82\%$ nhưng \code{TPR} cũng giảm xuống còn $3{,}39\%$. Các thống kê mô tả này giúp nhận diện minh bạch mức chênh lệch giữa các nhóm khách hàng trước khi xem xét bất kỳ yêu cầu tuân thủ pháp lý nào ngoài phạm vi học thuật.
+Điểm đáng chú ý thứ hai nằm ở sự đánh đổi giữa \code{TPR} và \code{FPR} theo phân nhóm khi dùng chung một ngưỡng cắt toàn cục $\tau^*$. Trong kết quả thực nghiệm trên hai bộ dữ liệu, nhìn chung các phân nhóm có tỷ lệ rủi ro nền cao hơn (khách hàng trẻ, nam giới, vùng hạng \code{3}) được phát hiện nợ xấu với độ nhạy \code{TPR} cao hơn nhưng cũng chịu tỷ lệ từ chối nhầm \code{FPR} lớn hơn. Ngược lại, ở nhóm từ $65$ tuổi trở lên trên \textit{Home Credit}, do xác suất dự báo phần lớn rất nhỏ nên \code{FPR} chỉ ở mức $0{,}82\%$ nhưng \code{TPR} cũng giảm xuống còn $3{,}39\%$. Cần nhấn mạnh rằng toàn bộ các con số trên là kết quả mô tả thống kê trên các nhóm dữ liệu, không phải bằng chứng về quan hệ nhân quả và chưa đủ để kết luận mô hình đạt hoặc vi phạm một tiêu chuẩn công bằng cụ thể.

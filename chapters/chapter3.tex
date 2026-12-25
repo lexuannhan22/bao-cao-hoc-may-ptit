@@ -1,138 +1,13 @@
 \chapter{PHƯƠNG PHÁP ĐỀ XUẤT VÀ XÂY DỰNG MÔ HÌNH}
-\section{Kiến trúc quy trình tổng thể (ML Pipeline)}
+\section{Kiến trúc tổng thể của quy trình học máy (ML Pipeline)}
 
-\subsection{Sơ đồ luồng xử lý đầu -- cuối (End-to-End ML Pipeline)}
+\subsection{Sơ đồ quy trình xử lý}
 
 Quy trình phương pháp luận của đề tài được thiết kế theo kiến trúc phân tầng một chiều, tách biệt rõ ranh giới giữa giai đoạn phát triển mô hình (\textit{Model Development} trên tập \code{Train} và \code{Validation}) với giai đoạn đánh giá độc lập cuối cùng (\textit{Final Evaluation} trên tập \code{Test}). Cấu trúc tổng thể của hệ thống được sơ đồ hóa tại Hình~\ref{fig:3.1} và vận hành qua năm tầng xử lý nối tiếp nhau:
 
-\begin{figure}[!htbp]
+\begin{figure}[H]
 \centering
-\resizebox{\textwidth}{!}{%
-\begin{tikzpicture}[
-  font=\rmfamily\small,
-  box/.style={
-    rectangle,
-    rounded corners=2pt,
-    draw=black,
-    line width=0.75pt,
-    fill=white,
-    align=center,
-    inner xsep=0.20cm,
-    inner ysep=0.18cm
-  },
-  stagebox/.style={
-    box,
-    text width=18.50cm,
-    minimum width=18.90cm
-  },
-  repbox/.style={
-    box,
-    text width=5.50cm,
-    minimum width=5.90cm,
-    minimum height=1.25cm
-  },
-  modelbox/.style={
-    box,
-    text width=5.50cm,
-    minimum width=5.90cm,
-    minimum height=1.85cm
-  },
-  line/.style={
-    line width=0.75pt,
-    draw=black
-  },
-  arrow/.style={
-    -{Stealth[length=2.5mm,width=1.8mm]},
-    line width=0.75pt,
-    draw=black
-  }
-]
-
-\node[stagebox] (A) {
-  \textbf{Dữ liệu thô từ hai bộ dữ liệu độc lập}\\
-  (\textit{Give Me Some Credit}: 150.000 hồ sơ \quad\&\quad \textit{Home Credit Default Risk}: 307.511 hồ sơ + 6 bảng phụ)
-};
-
-\node[stagebox, below=0.55cm of A] (B) {
-  \textbf{Tầng 1: Kiểm định chất lượng \& Chia tập chống rò rỉ (\texttt{SEED = 42})}\\
-  \texttt{Train} ($\approx 60\%$) \quad$\mid$\quad \texttt{Validation} ($\approx 20\%$) \quad$\mid$\quad \texttt{Test} ($\approx 20\%$, khóa độc lập)
-};
-
-\node[repbox, below=0.80cm of B] (CM) {
-  \textbf{Trọng số lớp tập Train}\\
-  (trọng số cân bằng lớp)
-};
-\node[repbox, left=0.60cm of CM] (CL) {
-  \textbf{Biểu diễn gốc / tổng hợp}\\
-  (bảo toàn giá trị khuyết)
-};
-\node[repbox, right=0.60cm of CM] (CR) {
-  \textbf{Biểu diễn số hóa đầy đủ}\\
-  (ma trận đặc trưng số đầy đủ)
-};
-
-\node[modelbox, below=0.85cm of CM] (D2) {
-  \textbf{Nhánh 2: Mô hình chính}\\
-  LightGBM có trọng số mẫu\\
-  \& khử độ lệch log-odds tiên nghiệm
-};
-\node[modelbox, left=0.60cm of D2] (D1) {
-  \textbf{Nhánh 1: Mô hình cơ sở}\\
-  Fold-safe WoE + Logistic Regression\\
-  \& quy đổi bảng điểm Scorecard
-};
-\node[modelbox, right=0.60cm of D2] (D3) {
-  \textbf{Nhánh 3: Đối sánh nâng cao}\\
-  LightGBM \& TabNet (\texttt{StandardScaler})\\
-  trên cùng mặt bằng hậu hiệu chỉnh
-};
-
-\node[stagebox, below=0.85cm of D2] (E) {
-  \textbf{Tầng 4: Hậu xử lý chỉ trên tập \texttt{Validation}}\\
-  $\bullet$ Hiệu chỉnh xác suất (\textit{Platt Scaling} / \textit{Isotonic} / \textit{Prior Log-Odds Shift}) \quad
-  $\bullet$ Tối ưu ngưỡng cắt theo chi phí ($5\cdot\text{FN} + 1\cdot\text{FP}$)
-};
-
-\node[stagebox, below=0.55cm of E] (F) {
-  \textbf{Tầng 5: Đánh giá khóa cuối một lần trên tập \texttt{Test}}\\
-  $\bullet$ Bộ độ đo: ROC-AUC, Gini, KS, PR-AUC, Brier, LogLoss, F1, Chi phí \quad
-  $\bullet$ Phân tích lỗi (FN/FP), TreeSHAP \& Fairness Audit
-};
-
-\node[stagebox, below=0.55cm of F] (G) {
-  \textbf{Đóng gói dữ liệu tĩnh \& Giao diện Demo cục bộ}\\
-  RiskLab HTML Dashboard
-};
-
-% Mũi tên A -> B
-\draw[arrow] (A.south) -- (B.north);
-
-% Mũi tên phân nhánh đối xứng từ Tầng 1 xuống 3 khối biểu diễn / trọng số
-\coordinate (busBC) at ($(B.south)!0.48!(CM.north)$);
-\draw[line] (B.south) -- (busBC);
-\draw[arrow] (busBC) -| (CL.north);
-\draw[arrow] (busBC) -- (CM.north);
-\draw[arrow] (busBC) -| (CR.north);
-
-% Mũi tên thẳng hàng không cắt chéo từ Tầng 2 xuống 3 nhánh mô hình
-\draw[arrow] (CL.south) -- (D1.north);
-\draw[arrow] (CM.south) -- (D2.north);
-\draw[arrow] (CR.south) -- (D3.north);
-\coordinate (forkCR) at ($(CR.south)!0.48!(D3.north)$);
-\draw[arrow] (forkCR) -| ([xshift=1.45cm]D2.north);
-
-% Mũi tên gom đối xứng từ 3 nhánh mô hình xuống Tầng 4
-\coordinate (busDE) at ($(D2.south)!0.50!(E.north)$);
-\draw[line] (D1.south) |- (busDE);
-\draw[line] (D3.south) |- (busDE);
-\draw[arrow] (D2.south) -- (E.north);
-
-% Mũi tên E -> F -> G
-\draw[arrow] (E.south) -- (F.north);
-\draw[arrow] (F.south) -- (G.north);
-
-\end{tikzpicture}%
-}
+\includegraphics[width=\textwidth,height=0.56\textheight,keepaspectratio]{assets/credit-risk-pipeline.png}
 \caption{Kiến trúc quy trình Học máy đầu -- cuối (End-to-End ML Pipeline) áp dụng độc lập trên từng bộ dữ liệu của đề tài.}
 \label{fig:3.1}
 \end{figure}
@@ -145,11 +20,11 @@ Quy trình phương pháp luận của đề tài được thiết kế theo ki�
   \item \textbf{Tầng đánh giá cuối, giải thích mô hình và đóng gói giao diện trực quan:} Mở khóa tập \code{Test} để đo lường hiệu năng tổng quát hóa, phân tích ca lỗi, trích xuất giải thích toàn cục và cục bộ bằng TreeSHAP, kiểm toán chênh lệch giữa các phân nhóm khách hàng và kết xuất sang bảng điều khiển RiskLab.
 \end{enumerate}
 
-\subsection{Cơ chế đảm bảo tính tái lập và bảo vệ tính độc lập của tập Test}
+\subsection{Đảm bảo tính tái lập và tính độc lập của tập Test}
 
 Toàn bộ quy trình thực nghiệm được phân tách thành các bước độc lập theo một chiều duy nhất, trong đó mọi tham số đã khớp từ tập huấn luyện (ngưỡng cắt ngoại lai, phân giỏ WoE, siêu tham số tối ưu, mô hình hiệu chỉnh xác suất và ngưỡng cắt chi phí) đều được đóng băng và lưu vết đầy đủ kèm hạt giống ngẫu nhiên cố định ($\text{SEED} = 42$) nhằm bảo đảm khả năng tái lập chính xác. Để tránh hiện tượng điều chỉnh mô hình gián tiếp theo kết quả kiểm thử, mọi phép so sánh siêu tham số và tinh chỉnh đều bị giới hạn nghiêm ngặt trong phạm vi tập \code{Train} và \code{Validation}; tập \code{Test} không tham gia vào khâu lựa chọn mô hình và chỉ được mở khóa một lần ở bước đánh giá cuối cùng.
 
-\section{Thiết kế mô hình cơ sở (Baseline) và các mô hình chính}
+\section{Thiết kế mô hình cơ sở và các mô hình so sánh}
 
 Bảng~\ref{tab:3.1} tóm tắt vai trò, dạng dữ liệu đầu vào, cơ chế xử lý mất cân bằng lớp và phương thức hiệu chỉnh xác suất của các nhánh mô hình được xây dựng trong đề tài.
 
@@ -177,7 +52,7 @@ Công cụ giải thích & Điểm thành phần từng giỏ \& Top $3$ lý do 
 \end{tabularx}
 \end{table}
 
-\subsection{Thiết kế mô hình cơ sở (Baseline): Logistic Regression + WoE Credit Scorecard}
+\subsection{Mô hình cơ sở: Logistic Regression kết hợp WoE và Credit Scorecard}
 
 Mô hình cơ sở được xây dựng theo chuẩn phát triển bảng điểm tín dụng hai giai đoạn: biến đổi đặc trưng bằng bộ mã hóa Fold-safe WoE Encoder và khớp mô hình Hồi quy Logistic nhất quán dấu.
 
@@ -202,7 +77,7 @@ Từ mô hình đã hội tụ và bảng kiểm tra nhân tử phóng đại ph
 
 Bên cạnh điểm số tổng hợp cho mỗi hồ sơ, bước tính lý do trừ điểm xác định mức hụt điểm (\textit{point shortfall}) của khách hàng trên từng đặc trưng thứ $j$ so với giỏ có điểm tối đa của chính đặc trưng đó ($\Delta \text{Points}_{ij} = \max_k \text{Points}_{j,k} - \text{Points}_{i,j}$), từ đó trích xuất tự động ba lý do hàng đầu giải thích vì sao hồ sơ bị trừ điểm tín dụng nhiều nhất.
 
-\subsection{Thiết kế mô hình chính: LightGBM trên dữ liệu bảng giàu đặc trưng}
+\subsection{Mô hình LightGBM trên bộ đặc trưng mở rộng}
 
 Mô hình dự báo chủ lực của đề tài được triển khai trên hệ biểu diễn số hóa đầy đủ ($19$ đặc trưng cho \textit{Give Me Some Credit} và $356$ đặc trưng cho \textit{Home Credit Default Risk}) \cite{ke2017}.
 
@@ -215,15 +90,15 @@ Mô hình dự báo chủ lực của đề tài được triển khai trên h�
 
 Song song với mô hình chính LightGBM tối ưu, trong nhánh đối sánh nâng cao, một mô hình LightGBM tiêu chuẩn không trọng số lớp (\code{n\_estimators = 250}, \code{learning\_rate = 0.05}, \code{num\_leaves = 31}, \code{n\_jobs = 4}, \code{random\_state = 42}) cũng được huấn luyện trên cùng ma trận số hóa và đi qua cùng một bộ hậu hiệu chỉnh Platt Scaling với TabNet, đóng vai trò điểm neo đối sánh trực tiếp và nguồn trích xuất giá trị giải thích TreeSHAP.
 
-\subsection{Thiết kế mô hình học sâu đối sánh: TabNet}
+\subsection{Mô hình TabNet dùng để đối sánh}
 
 Nhằm khảo sát thực nghiệm xem kiến trúc mạng nơ-ron chú ý tuần tự hiện đại hoạt động ra sao khi đặt cạnh GBDT trên bài toán rủi ro tín dụng, mô hình TabNet \cite{arik2021} được thiết kế với quy trình tiền xử lý và kiểm soát tài nguyên phù hợp với hạ tầng tính toán cục bộ. Trước hết, do mạng chú ý nối tiếp trên hàng trăm chiều one-hot và hàng trăm nghìn mẫu tiêu tốn bộ nhớ/thời gian CPU lớn, pipeline xếp hạng đặc trưng theo độ quan trọng học được trên tập \code{Train} để giữ lại tối đa $64$ đặc trưng giàu tín hiệu nhất (giữ đủ $19$ đặc trưng trên \textit{Give Me Some Credit} và chọn $64$ đặc trưng hàng đầu trong $356$ đặc trưng của \textit{Home Credit}). Tiếp đó, bước lấy mẫu phân tầng trích xuất tối đa $20.000$ hồ sơ từ tập \code{Train} làm tập huấn luyện và tối đa $4.000$ hồ sơ từ phân vùng dừng sớm của tập \code{Validation} với \code{random\_state = 42}, bảo toàn tỷ lệ lớp dương gốc.
 
 Khác với cây quyết định bất biến theo phép biến đổi đơn điệu từng trục, các tầng tuyến tính và GLU của TabNet nhạy cảm với chênh lệch bậc độ lớn giữa các biến (chẳng hạn thu nhập hàng trăm nghìn so với biến cờ nhị phân $0/1$). Vì vậy, một bộ chuẩn hóa Z-score được khớp chỉ trên tập con huấn luyện của TabNet, rồi dùng để chuẩn hóa nhất quán cho tập dừng sớm, tập \code{Validation} và tập \code{Test} dưới dạng \code{float32}. Kiến trúc TabNet được thiết kế gọn để hạn chế quá khớp với chiều vector quyết định và chú ý \code{n\_d = 8}, \code{n\_a = 8}, số bước tuần tự \code{n\_steps = 3} và hệ số thư giãn \code{gamma = 1.3}. Mô hình được huấn luyện với cỡ lô \code{batch\_size = 1024}, chuẩn hóa lô ảo (\textit{Ghost Batch Normalization}) \code{virtual\_batch\_size = 128}, tối đa $20$ epoch và dừng sớm (\code{patience = 5}) theo chỉ số \code{AUC}.
 
-\section{Chiến lược tối ưu siêu tham số, chống quá khớp và triển khai Demo}
+\section{Tối ưu siêu tham số, kiểm soát quá khớp và xây dựng bản demo}
 
-\subsection{Chiến lược tối ưu siêu tham số và các cơ chế chống quá khớp}
+\subsection{Tối ưu siêu tham số và kiểm soát quá khớp}
 
 Dữ liệu tín dụng nhiễu và mất cân bằng rất dễ xảy ra hiện tượng mô hình ghi nhớ các cụm ngoại lai trên tập \code{Train} nhưng suy giảm khả năng xếp hạng trên dữ liệu mới. Đề tài kết hợp đồng bộ các kỹ thuật điều chuẩn cấu trúc và lựa chọn mô hình thận trọng cho từng họ thuật toán:
 
@@ -267,32 +142,53 @@ Với chiến lược phát triển cây theo lá (\textit{Leaf-wise}) của Lig
 \end{tabularx}
 \end{table}
 
-Cấu hình tối ưu cho từng bộ dữ liệu được lựa chọn dựa trên chỉ số \code{PR-AUC} cao nhất trên tập \code{Validation} (nếu bằng nhau xét tiếp \code{ROC-AUC}), và giữ nguyên đúng mô hình tại vòng lặp tối ưu đã khớp trên \code{Train} (không gộp \code{Validation} vào huấn luyện lại nhằm giữ tập \code{Validation} khách quan cho bước xác định ngưỡng cắt kế tiếp). Kết quả thực nghiệm trên cả hai bộ dữ liệu đều ghi nhận cấu hình điều chuẩn mạnh \code{shallow\_regularized} đạt kết quả tốt nhất (hội tụ tại vòng $356$ trên GMSC và vòng $816$ trên Home Credit), cho thấy việc giới hạn cây ở $15$ lá và yêu cầu tối thiểu $100$ hồ sơ mỗi lá phát huy hiệu quả chống quá khớp rất rõ rệt trên dữ liệu tín dụng nhiễu.
+Cấu hình tối ưu cho từng bộ dữ liệu được lựa chọn dựa trên chỉ số \code{PR-AUC} cao nhất trên tập \code{Validation} (nếu bằng nhau xét tiếp \code{ROC-AUC}), và giữ nguyên đúng mô hình tại vòng lặp tối ưu đã khớp trên \code{Train} (không gộp \code{Validation} vào huấn luyện lại nhằm giữ tập \code{Validation} khách quan cho bước xác định ngưỡng cắt kế tiếp). Trên cả hai bộ dữ liệu, cấu hình \code{shallow\_regularized} đạt \code{PR-AUC} cao nhất trên tập \code{Validation} (hội tụ tại vòng $356$ trên GMSC và vòng $816$ trên Home Credit). Kết quả này cho thấy cấu hình cây nông ($15$ lá) với yêu cầu tối thiểu $100$ hồ sơ mỗi lá và điều chuẩn $L_1/L_2$ phù hợp hơn hai cấu hình còn lại trong phạm vi thực nghiệm được tiến hành.
 
-\subsection{Giao thức tách vai trò tập Validation cho Hiệu chỉnh xác suất và Tối ưu ngưỡng chi phí}
+\subsection{Phân chia vai trò của tập Validation trong hiệu chỉnh xác suất và lựa chọn ngưỡng}
 
-Một rủi ro dễ gặp trong thiết kế pipeline Học máy là tái sử dụng cùng một tập \code{Validation} vừa để dừng sớm mô hình, vừa khớp bộ hiệu chỉnh xác suất và quét tìm ngưỡng quyết định. Cách làm đó dễ khiến bộ hiệu chỉnh và ngưỡng cắt bị thiên lệch theo nhiễu của chính các mẫu dùng để dừng sớm. Đề tài khắc phục điểm này bằng hai giao thức tách vùng kiểm định theo từng nhánh mô hình:
+Một rủi ro dễ gặp trong thiết kế quy trình học máy là tái sử dụng cùng một tập \code{Validation} vừa để dừng sớm mô hình, vừa khớp bộ hiệu chỉnh xác suất và quét tìm ngưỡng quyết định. Cách làm đó dễ khiến bộ hiệu chỉnh và ngưỡng cắt bị thiên lệch theo nhiễu của chính các mẫu dùng để dừng sớm. Do ba nhánh mô hình trong đề tài có cơ chế hiệu chỉnh khác nhau (hiệu chỉnh hậu kiểm cho Scorecard, hiệu chỉnh giải tích không cần học tham số trên \code{Validation} cho LightGBM tối ưu, và đối sánh song song LightGBM -- TabNet hậu hiệu chỉnh Platt), đề tài áp dụng ba quy trình phân chia và sử dụng tập \code{Validation} riêng biệt (tóm tắt tại Bảng~\ref{tab:3.3}):
 
 \begin{enumerate}
-  \item \textbf{Giao thức kiểm định chéo hiệu chỉnh trên nhánh Scorecard:} Tập \code{Validation} được chia đôi phân tầng ($50\%$ khớp thử, $50\%$ kiểm tra độc lập) để so sánh ba ứng viên hiệu chỉnh xác suất (không hiệu chỉnh, Sigmoid/Platt Scaling và Isotonic Regression) theo tiêu chí \code{Brier Score} nhỏ nhất rồi đến \code{Log Loss}; kết quả chọn Isotonic cho \textit{Give Me Some Credit} và Sigmoid cho \textit{Home Credit}. Sau khi xác định được phương pháp phù hợp, hệ thống chạy kiểm định chéo \code{5-Fold StratifiedKFold} trên tập \code{Validation} để sinh vector xác suất dự đoán \textit{out-of-fold calibrated}, từ đó quét tìm ngưỡng cắt tối ưu $\tau^*$ cực tiểu hóa hàm chi phí $5 \cdot \text{FN} + 1 \cdot \text{FP}$ (kèm phân tích độ nhạy ở các tỷ lệ chi phí $2:1$, $5:1$ và $10:1$).
-  \item \textbf{Giao thức chia ba phân vùng độc lập trên nhánh đối sánh nâng cao:} Để đặt LightGBM và TabNet lên cùng mặt bằng đánh giá không chồng lấn vai trò, toàn bộ tập \code{Validation} được chia phân tầng thành ba tập con rời nhau theo tỷ lệ $\frac{1}{3} : \frac{1}{3} : \frac{1}{3}$ (\code{SEED = 42}, có kiểm tra không giao nhau giữa ba tập chỉ số):
+  \item \textbf{Quy trình nhánh mô hình cơ sở (Baseline Scorecard):} Tập \code{Validation} được chia đôi phân tầng ($50\%$ khớp thử, $50\%$ kiểm tra độc lập) để so sánh ba ứng viên hiệu chỉnh xác suất (không hiệu chỉnh, Sigmoid/Platt Scaling và Isotonic Regression) theo tiêu chí \code{Brier Score} nhỏ nhất rồi đến \code{Log Loss}; kết quả chọn Isotonic cho \textit{Give Me Some Credit} và Sigmoid cho \textit{Home Credit}. Sau khi chọn phương pháp phù hợp, hệ thống chạy kiểm định chéo \code{5-Fold StratifiedKFold} trên tập \code{Validation} để sinh vector xác suất dự đoán \textit{out-of-fold calibrated}, từ đó quét tìm ngưỡng cắt tối ưu $\tau^*$ cực tiểu hóa hàm chi phí mô phỏng $5 \cdot \text{FN} + 1 \cdot \text{FP}$ (kèm phân tích độ nhạy ở các tỷ lệ chi phí $2:1$, $5:1$ và $10:1$).
+  \item \textbf{Quy trình nhánh mô hình chính (LightGBM tối ưu + Prior Shift):} Tập \code{Validation} được dùng để theo dõi dừng sớm theo \code{average\_precision}, chọn cấu hình siêu tham số tối ưu trong ba ứng viên và quét tìm ngưỡng cắt $\tau^*$ theo chi phí mô phỏng $5 \cdot \text{FN} + 1 \cdot \text{FP}$. Do phép khử độ lệch log-odds tiên nghiệm $\Delta = \ln(\omega_1/\omega_0)$ là biến đổi giải tích tính từ trọng số lớp của tập \code{Train} nên không tiêu tốn dữ liệu \code{Validation} để ước lượng tham số hiệu chỉnh.
+  \item \textbf{Quy trình nhánh đối sánh nâng cao (LightGBM tiêu chuẩn \& TabNet hậu hiệu chỉnh Platt):} Để so sánh LightGBM và TabNet trong cùng điều kiện mà không chồng lấn vai trò giữa các bước, toàn bộ tập \code{Validation} được chia phân tầng thành ba phân vùng rời nhau theo tỷ lệ $\frac{1}{3} : \frac{1}{3} : \frac{1}{3}$ (\code{SEED = 42}, có kiểm tra không giao nhau giữa ba tập chỉ số):
   \begin{itemize}
     \item \textit{Phân vùng 1 (Dừng sớm, $10.000$ hồ sơ trên GMSC; $20.500$ hồ sơ trên Home Credit):} Chỉ dùng để theo dõi \code{AUC} dừng sớm quá trình huấn luyện TabNet.
     \item \textit{Phân vùng 2 (Hiệu chỉnh xác suất, $10.001$ hồ sơ trên GMSC; $20.501$ hồ sơ trên Home Credit):} Chỉ dùng để khớp mô hình hồi quy một biến Platt Scaling (\code{LogisticRegression(C=1e6)}) trên logit của xác suất dự báo thô cho từng mô hình.
-    \item \textit{Phân vùng 3 (Tối ưu ngưỡng quyết định, $10.001$ hồ sơ trên GMSC; $20.501$ hồ sơ trên Home Credit):} Áp bộ hiệu chỉnh Platt vừa học ở Phân vùng~2 sang Phân vùng~3 và duyệt các điểm cắt ứng viên bằng thuật toán mảng cộng dồn tiền tố $\mathcal{O}(N \log N)$ để tìm ngưỡng $\tau^*$ cực tiểu hóa tổng chi phí $5 \cdot \text{FN}(\tau) + 1 \cdot \text{FP}(\tau)$. Sau bước này, cặp bộ hiệu chỉnh Platt và ngưỡng $\tau^*$ được cố định để chấm điểm một lần trên tập \code{Test}.
+    \item \textit{Phân vùng 3 (Tối ưu ngưỡng quyết định, $10.001$ hồ sơ trên GMSC; $20.501$ hồ sơ trên Home Credit):} Áp bộ hiệu chỉnh Platt vừa học ở Phân vùng~2 sang Phân vùng~3 và duyệt các điểm cắt ứng viên bằng thuật toán mảng cộng dồn tiền tố $\mathcal{O}(N \log N)$ để tìm ngưỡng $\tau^*$ cực tiểu hóa chi phí sai lầm ước tính theo giả định $5 \cdot \text{FN}(\tau) + 1 \cdot \text{FP}(\tau)$. Sau bước này, cặp bộ hiệu chỉnh Platt và ngưỡng $\tau^*$ được cố định để đánh giá một lần trên tập \code{Test}.
   \end{itemize}
 \end{enumerate}
 
-\subsection{Thiết kế và triển khai giao diện Demo tra cứu cục bộ (RiskLab Dashboard)}
+\begin{table}[!htbp]
+\centering
+\caption{Tổng hợp phân vùng, số lượng mẫu và vai trò sử dụng tập \code{Validation} theo từng nhánh mô hình}
+\label{tab:3.3}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.18\textwidth}>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Nhánh mô hình} & \textbf{Tên phân vùng} & \textbf{Số lượng mẫu (GMSC / HC)} & \textbf{Mục đích sử dụng} & \textbf{Đầu ra thu được} \\
+\midrule
+Baseline Scorecard (Logistic + WoE) & Chia đôi 50/50 $\to$ 5-Fold CV nội bộ & $15.001 + 15.001$ / $30.751 + 30.751$ & Chọn phương pháp hiệu chỉnh (Isotonic/Sigmoid) và quét ngưỡng chi phí giả định $5:1$ & Bộ hiệu chỉnh tốt nhất, xác suất OOF hiệu chỉnh và ngưỡng $\tau^*$ \\
+\midrule
+LightGBM tối ưu (Prior Shift) & Toàn bộ tập \code{Validation} (không gán trọng số) & $30.002$ / $61.502$ & Dừng sớm theo \code{PR-AUC}, chọn cấu hình cây và quét ngưỡng chi phí giả định $5:1$ & Cấu hình \code{shallow\_regularized}, số cây tối ưu và ngưỡng $\tau^*$ \\
+\midrule
+Đối sánh nâng cao (LightGBM \& TabNet + Platt) & Phân vùng 1 (Dừng sớm)\newline Phân vùng 2 (Hiệu chỉnh)\newline Phân vùng 3 (Chọn ngưỡng) & $10.000$ / $20.500$\newline $10.001$ / $20.501$\newline $10.001$ / $20.501$ & Vùng~1: dừng sớm TabNet (trích tối đa $4.000$ mẫu); Vùng~2: khớp Platt; Vùng~3: quét ngưỡng chi phí giả định $5:1$ & Bộ hiệu chỉnh Platt và ngưỡng $\tau^*$ cố định dùng cho tập \code{Test} \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
-Để chuyển hóa các kết quả định lượng, đường cong hiệu chỉnh, kiểm toán công bằng và giá trị giải thích SHAP thành một công cụ trực quan dễ khai thác mà không phụ thuộc vào hạ tầng máy chủ đám mây hay kết nối mạng, nhóm xây dựng ứng dụng web tĩnh cục bộ RiskLab (bảng điều khiển phân tích rủi ro tín dụng) chạy trực tiếp trên trình duyệt.
+\subsection{Thiết kế và triển khai Dashboard RiskLab tra cứu cục bộ}
+
+Nhằm xây dựng giao diện trực quan để hiển thị các kết quả định lượng, đường cong hiệu chỉnh, kiểm toán theo phân nhóm và giá trị giải thích SHAP mà không phụ thuộc vào hạ tầng máy chủ đám mây hay kết nối mạng, nhóm phát triển ứng dụng web tĩnh cục bộ RiskLab (bảng điều khiển phân tích rủi ro tín dụng) chạy trực tiếp trên trình duyệt.
 
 \subsubsection{a) Kiến trúc đóng gói dữ liệu tĩnh không máy chủ (Serverless Local Bundle)}
 
 Khi mở trực tiếp ứng dụng từ ổ đĩa cục bộ, các trình duyệt hiện đại chặn lệnh đọc tệp dữ liệu ngoài do chính sách bảo mật nguồn chéo (CORS). Quy trình đóng gói xử lý ràng buộc này bằng cách đọc các tệp kết quả đã tính trên tập \code{Test}, kiểm tra tính duy nhất của mã hồ sơ cùng tính toàn vẹn không khuyết trên $14$ cột bắt buộc. Tiếp đó, hệ thống tính sẵn tọa độ đường cong hiệu chỉnh $10$ giỏ phân vị cho cả xác suất thô lẫn xác suất sau Platt, rồi biên dịch đầu ra thành hai nhóm mô-đun dữ liệu tĩnh nạp trực tiếp vào trang:
 \begin{itemize}
   \item Gói dữ liệu tổng hợp nhẹ được nạp ngay khi khởi động trang, chứa bảng chỉ số đánh giá tổng hợp của các mô hình, dữ liệu đường cong độ tin cậy và toàn bộ bảng kiểm toán công bằng của từng bộ dữ liệu.
-  \item Các gói bản ghi chi tiết ($30.000$ hồ sơ test của \textit{Give Me Some Credit} và $61.503$ hồ sơ test của \textit{Home Credit Default Risk}) được lưu dưới dạng mảng nén vị trí đến $6$ chữ số thập phân và chỉ được tải theo yêu cầu (\textit{lazy-loading}) khi người dùng thực hiện tra cứu hồ sơ, kèm cơ chế mã phiên chống xung đột bất đồng bộ khi chuyển đổi nhanh giữa các bộ dữ liệu.
+  \item Các gói bản ghi chi tiết ($30.000$ hồ sơ test của \textit{Give Me Some Credit} và $61.503$ hồ sơ test của \textit{Home Credit Default Risk}) được lưu dưới dạng mảng nén vị trí đến $6$ chữ số thập phân và chỉ được tải dữ liệu theo yêu cầu (\textit{lazy loading}) khi người dùng thực hiện tra cứu hồ sơ, kèm cơ chế mã phiên chống xung đột bất đồng bộ khi chuyển đổi nhanh giữa các bộ dữ liệu.
 \end{itemize}
 
 \subsubsection{b) Bốn phân hệ phân tích trên giao diện RiskLab}

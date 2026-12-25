@@ -1,5 +1,5 @@
 \chapter{PHÂN TÍCH VÀ TIỀN XỬ LÝ DỮ LIỆU}
-\section{Mô tả nguồn dữ liệu, kích thước, thuộc tính và biến mục tiêu}
+\section{Mô tả nguồn, quy mô, cấu trúc và biến mục tiêu của hai bộ dữ liệu}
 
 Thực nghiệm của đề tài được đặt trên hai bộ dữ liệu rủi ro tín dụng tiêu dùng quy mô lớn công bố qua nền tảng Kaggle \cite{gmsc2011,homecredit2018}. Hai bộ dữ liệu đại diện cho hai bối cảnh dữ liệu tín dụng rất khác nhau trong thực tế: một bộ dữ liệu bảng đơn gọn nhẹ giàu tín hiệu hành vi quá hạn gần nhất (\textit{Give Me Some Credit}) và một hệ cơ sở dữ liệu quan hệ đa bảng phức tạp với tỷ lệ khuyết thiếu cao hướng tới phân khúc khách hàng mỏng lịch sử ngân hàng (\textit{Home Credit Default Risk}).
 
@@ -45,7 +45,7 @@ Lịch sử quá hạn thanh toán ($2$ năm qua) & \code{NumberOfTime30-59DaysP
 
 \subsection{Bộ dữ liệu Home Credit Default Risk}
 
-Bộ dữ liệu \textit{Home Credit Default Risk} do tập đoàn tài chính tiêu dùng Home Credit công bố \cite{homecredit2018} tập trung vào bài toán mở rộng khả năng tiếp cận tín dụng an toàn cho nhóm khách hàng có ít hoặc không có lịch sử giao dịch ngân hàng truyền thống. Khác với cấu trúc một bảng phẳng của \textit{Give Me Some Credit}, dữ liệu của \textit{Home Credit} được tổ chức thành một hệ thống gồm $7$ bảng quan hệ (tổng cộng hơn $58{,}48$ triệu bản ghi trên toàn bộ các tệp nguồn) xoay quanh bảng hồ sơ đăng ký vay hiện tại.
+Bộ dữ liệu \textit{Home Credit Default Risk} do tập đoàn tài chính tiêu dùng Home Credit công bố \cite{homecredit2018} tập trung vào bài toán mở rộng khả năng tiếp cận tín dụng an toàn cho nhóm khách hàng có ít hoặc không có lịch sử giao dịch ngân hàng truyền thống. Khác với cấu trúc một bảng phẳng của \textit{Give Me Some Credit}, dữ liệu của \textit{Home Credit} được tổ chức thành một hệ thống gồm bảy bảng dữ liệu có quan hệ với nhau (tổng cộng hơn $58{,}48$ triệu bản ghi trên toàn bộ các tệp nguồn) xoay quanh bảng hồ sơ đăng ký vay hiện tại.
 
 Bảng hồ sơ chính có nhãn (\code{application\_train.csv}) gồm $307.511$ hồ sơ vay và $122$ cột, trong đó \code{SK\_ID\_CURR} là khóa chính định danh khoản vay hiện tại, \code{TARGET} là nhãn mục tiêu nhị phân và $120$ cột còn lại là thuộc tính đặc trưng gốc (gồm biến số liên tục, biến đếm rời rạc và biến phân loại). Các thuộc tính này mô tả thông số hợp đồng (\code{AMT\_CREDIT}, \code{AMT\_ANNUITY}, \code{AMT\_GOODS\_PRICE}), thu nhập và nhân khẩu học (\code{AMT\_INCOME\_TOTAL}, \code{CODE\_GENDER}, \code{DAYS\_BIRTH}, \code{DAYS\_EMPLOYED}, học vấn, nghề nghiệp, tình trạng gia đình), xếp hạng khu vực cư trú, ba điểm chuẩn hóa từ nguồn bên ngoài (\code{EXT\_SOURCE\_1}, \code{EXT\_SOURCE\_2}, \code{EXT\_SOURCE\_3}) cùng nhóm chỉ số hiện trạng tòa nhà nơi khách hàng sinh sống. Tệp kiểm thử cuộc thi không công bố nhãn (\code{application\_test.csv}) gồm $48.744$ hồ sơ với $121$ cột tương ứng (không có cột \code{TARGET}).
 
@@ -130,7 +130,7 @@ Hình~\ref{fig:2.2} trực quan hóa số lượng bản ghi và tỷ trọng c�
 \FloatBarrier
 Sự chênh lệch hơn một bậc độ lớn giữa hai lớp xác nhận nhận định lý thuyết tại Chương~1: nếu tối ưu hóa mô hình không có cơ chế cân bằng trọng số hoặc chỉ cắt quyết định ở ngưỡng mặc định $\tau = 0{,}5$, bộ phân loại sẽ nghiêng mạnh về dự đoán lớp $0$ và bỏ sót phần lớn khách hàng rủi ro thực sự.
 
-\subsection{Phân tích dữ liệu khuyết thiếu và độ phủ lịch sử đa bảng}
+\subsection{Phân tích dữ liệu thiếu và độ phủ của dữ liệu lịch sử đa bảng}
 
 Khảo sát tình trạng khuyết thiếu (\code{NaN}) trên dữ liệu gốc của tập \textit{Train} cho thấy quy mô và bản chất khuyết rất khác biệt giữa hai bộ dữ liệu (Bảng~\ref{tab:2.4}).
 
@@ -209,7 +209,7 @@ Kiểm tra miền giá trị vật lý và phân vị cực trị phát hiện n
   \end{itemize}
 \end{enumerate}
 
-\subsection{Phân bố đặc trưng theo nhãn mục tiêu và cấu trúc tương quan}
+\subsection{Phân bố đặc trưng theo nhãn mục tiêu và tương quan giữa các đặc trưng}
 
 Sự tách biệt phân phối của các đặc trưng tiêu biểu theo hai lớp nhãn trên tập \textit{Train} được minh họa tại Hình~\ref{fig:2.4} và Hình~\ref{fig:2.5}. Trên \textit{Give Me Some Credit} (Hình~\ref{fig:2.4}), trong đoạn $[0, 1]$, mật độ xác suất của \code{RevolvingUtilizationOfUnsecuredLines} ở lớp không vỡ nợ ($y = 0$) tập trung dày sát mốc $0$ (trung vị $0{,}1334$) rồi giảm đơn điệu, trái ngược với lớp vỡ nợ ($y = 1$) có mật độ dâng cao dần về sát ngưỡng cạn hạn mức $1{,}0$ (trung vị $0{,}8433$) kèm $12{,}09\%$ hồ sơ vượt ngưỡng $1$. Xét theo độ tuổi, nhóm khách hàng vỡ nợ trên tập \textit{Train} cũng trẻ hơn đáng kể so với nhóm trả nợ tốt (tuổi trung vị $46{,}0$ tuổi ở lớp $1$ so với $52{,}0$ tuổi ở lớp $0$).
 
@@ -233,9 +233,9 @@ Phân tích tương quan tuyến tính Pearson trên tập \textit{Train} làm r
 
 Thứ hai, trên \textit{Home Credit Default Risk} xuất hiện đa cộng tuyến cấu trúc rõ rệt: giữa số tiền cấp tín dụng \code{AMT\_CREDIT} và giá trị mặt hàng vay mua \code{AMT\_GOODS\_PRICE} trên tập \textit{Train} có tương quan tuyến tính rất chặt ($r = 0{,}9870$), bên cạnh nhiều cụm biến diện tích tòa nhà có ba thống kê trung bình (\code{\_AVG}), trung vị (\code{\_MEDI}) và yếu vị (\code{\_MODE}) gần trùng nhau. Với mô hình cây như LightGBM, các biến tương quan cao chỉ chia sẻ độ lợi tách nút mà không làm suy biến dự đoán; ngược lại với Hồi quy Logistic Scorecard, đây là nguyên nhân gây đảo dấu hệ số hồi quy, đòi hỏi phải kiến tạo tỷ số tài chính (\code{credit\_goods\_ratio = AMT\_CREDIT / AMT\_GOODS\_PRICE}) kết hợp lọc tương quan cặp trên không gian WoE ($|r_{\text{WoE}}| < 0{,}80$) và kiểm soát $\text{VIF}$.
 
-\section{Làm sạch, biến đổi đặc trưng và chiến lược chia tập tránh rò rỉ dữ liệu}
+\section{Tiền xử lý dữ liệu, tạo đặc trưng và chia tập chống rò rỉ}
 
-\subsection{Chiến lược phân chia Train / Validation / Test chống rò rỉ dữ liệu}
+\subsection{Phân chia Train/Validation/Test và kiểm soát rò rỉ dữ liệu}
 
 Vì các tệp kiểm thử cuộc thi trên Kaggle (\code{cs-test.csv} và \code{application\_test.csv}) không công bố nhãn mục tiêu, toàn bộ dữ liệu có nhãn của mỗi bộ được chia thành ba tập độc lập theo tỷ lệ xấp xỉ $60\%$ Huấn luyện (\textit{Train}) / $20\%$ Kiểm định (\textit{Validation}) / $20\%$ Kiểm thử nội bộ (\textit{Test}) với hạt giống ngẫu nhiên cố định \code{SEED = 42} trước khi thực hiện bất kỳ phép học tham số nào.
 
@@ -269,13 +269,13 @@ Bảng~\ref{tab:2.6} tổng hợp số lượng bản ghi, số ca vỡ nợ, t�
 \end{tabularx}
 \end{table}
 
-\subsection{Làm sạch dữ liệu và kiến tạo đặc trưng (Feature Engineering)}
+\subsection{Làm sạch dữ liệu và tạo đặc trưng (Feature Engineering)}
 
-Các phép làm sạch theo quy tắc miền xác định (\textit{deterministic domain rules}, không ước lượng tham số thống kê giữa các bản ghi) và phép kiến tạo đặc trưng nghiệp vụ được thiết kế riêng cho từng bộ dữ liệu:
+Các phép làm sạch theo quy tắc miền xác định (\textit{deterministic domain rules}, không ước lượng tham số thống kê giữa các bản ghi) và phép kiến tạo đặc trưng nghiệp vụ được thiết kế riêng cho từng bộ dữ liệu. Trước khi trình bày chi tiết từng bước, cần phân biệt rõ số lượng thuộc tính ở các giai đoạn trên bộ \textit{Give Me Some Credit}: dữ liệu ban đầu có $10$ thuộc tính đầu vào gốc; sau khi làm sạch và kiến tạo đặc trưng, dữ liệu được biểu diễn bằng $12$ đặc trưng cơ sở; tùy theo yêu cầu của từng mô hình tại Mục~2.3.3, $12$ đặc trưng cơ sở này tiếp tục được biến đổi thành ma trận số hóa đầy đủ $19$ chiều (ghép thêm $7$ cột cờ báo thiếu) hoặc hệ biểu diễn WoE tham chiếu gồm $12$ chiều, trong khi hệ biểu diễn gốc vẫn giữ $10$ cột ban đầu để phục vụ quy trình mã hóa Fold-safe WoE trong từng fold kiểm định chéo. Vì vậy, số lượng đặc trưng báo cáo tại các giai đoạn khác nhau không giống nhau về con số nhưng nhất quán theo từng bước biến đổi.
 
 \subsubsection{a) Quy trình làm sạch và tạo đặc trưng cho Give Me Some Credit}
 
-Từ $10$ thuộc tính gốc, quy trình làm sạch và biến đổi đặc trưng thực hiện chuỗi chuẩn hóa logic và tạo biến dẫn xuất thành $12$ đặc trưng cơ sở:
+Từ $10$ thuộc tính gốc, quy trình làm sạch và kiến tạo đặc trưng thực hiện chuỗi chuẩn hóa logic và bổ sung $2$ biến dẫn xuất (\code{late\_special\_code}, \code{late\_count\_total}) để tạo thành $12$ đặc trưng cơ sở:
 \begin{enumerate}
   \item \textbf{Lọc miền giá trị hợp lệ:} Chuyển các giá trị $\pm\infty$ và mọi giá trị âm phi vật lý về \code{NaN}; áp đặt điều kiện \code{age > 0} (đưa trường hợp lỗi \code{age = 0} về \code{NaN}).
   \item \textbf{Tách tín hiệu mã đặc biệt và tổng hợp trễ hạn:} Đánh dấu sự xuất hiện của mã \code{96} hoặc \code{98} ở bất kỳ cột nào trong ba cột quá hạn sang biến nhị phân mới \code{late\_special\_code} $\in \{0, 1\}$, sau đó thay thế các ô mang mã \code{96/98} trên ba cột gốc bằng \code{NaN}. Tiếp theo, tính tổng số lần trễ hạn thực tế trên cả ba khung kỳ hạn \code{late\_count\_total} (chỉ xác định khi cả ba cột đều có giá trị quan sát hợp lệ).
@@ -294,7 +294,7 @@ Trên \textit{Home Credit Default Risk}, quy trình tiền xử lý kết hợp 
   \end{itemize}
   \item \textbf{Tổng hợp đa bảng chống rò rỉ thời gian (\textit{Temporal-safe Multi-table Aggregation}):}
   \begin{itemize}
-    \item Để đảm bảo không một sự kiện nào xảy ra sau thời điểm khách hàng nộp đơn vay hiện tại (mốc thời gian $0$) lọt vào vector đặc trưng, mọi bảng phụ đều được lọc chặt theo dấu thời gian âm trước khi gom nhóm theo \code{SK\_ID\_CURR}. Cụ thể, điều kiện lọc gồm: \code{DAYS\_CREDIT < 0} và \code{DAYS\_CREDIT\_UPDATE <= 0} trên \code{bureau.csv}; \code{MONTHS\_BALANCE < 0} trên \code{bureau\_balance.csv}, \code{POS\_CASH\_balance.csv} và \code{credit\_card\_balance.csv}; \code{DAYS\_DECISION < 0} trên \code{previous\_application.csv}; \code{DAYS\_ENTRY\_PAYMENT < 0} và \code{DAYS\_INSTALMENT < 0} trên \code{installments\_payments.csv}. Các phép tổng hợp này chỉ cộng gộp dọc theo các dòng lịch sử thuộc về từng mã \code{SK\_ID\_CURR} riêng lẻ (ghép \code{one\_to\_one} với bảng hồ sơ), không chia sẻ tham số thống kê giữa các khách hàng khác nhau.
+    \item \textit{Mục đích và nguyên tắc lọc thời gian:} Để ngăn mọi sự kiện xảy ra sau thời điểm khách hàng nộp đơn vay hiện tại (mốc $0$) lọt vào vector đặc trưng, cả sáu bảng phụ đều được lọc chặt theo dấu thời gian âm trước khi gom nhóm theo \code{SK\_ID\_CURR}. Điều kiện lọc gồm \code{DAYS\_CREDIT < 0} và \code{DAYS\_CREDIT\_UPDATE <= 0} trên \code{bureau.csv}; \code{MONTHS\_BALANCE < 0} trên \code{bureau\_balance.csv}, \code{POS\_CASH\_balance.csv} và \code{credit\_card\_balance.csv}; \code{DAYS\_DECISION < 0} trên \code{previous\_application.csv}; \code{DAYS\_ENTRY\_PAYMENT < 0} và \code{DAYS\_INSTALMENT < 0} trên \code{installments\_payments.csv}. Các phép tổng hợp các bản ghi lịch sử theo từng mã khách hàng \code{SK\_ID\_CURR} riêng lẻ (ghép \code{one\_to\_one} với bảng hồ sơ), không chia sẻ tham số thống kê giữa các khách hàng khác nhau.
     \item Tổng cộng $29$ đặc trưng lịch sử được trích xuất từ $6$ bảng:
     \begin{itemize}
       \item Từ \code{bureau.csv} ($7$ biến): tổng số khoản vay cũ \code{bureau\_loans}, số khoản vay đang hoạt động \code{bureau\_active\_loans}, số ngày quá hạn lớn nhất \code{bureau\_days\_overdue\_max}, tổng hạn mức \code{bureau\_AMT\_CREDIT\_SUM}, tổng dư nợ \code{bureau\_AMT\_CREDIT\_SUM\_DEBT}, tổng nợ quá hạn \code{bureau\_AMT\_CREDIT\_SUM\_OVERDUE} và tỷ lệ dư nợ trên tổng tín dụng \code{bureau\_debt\_to\_credit}.
@@ -308,22 +308,44 @@ Trên \textit{Home Credit Default Risk}, quy trình tiền xử lý kết hợp 
   \end{itemize}
 \end{enumerate}
 
-\subsection{Thiết kế ba hệ biểu diễn đầu vào theo họ mô hình}
+\subsection{Xây dựng các bộ đặc trưng đầu vào cho từng nhóm mô hình}
+
+Để làm rõ sự thay đổi số chiều đặc trưng trên bộ dữ liệu \textit{Give Me Some Credit}, Bảng~\ref{tab:2.7a} tóm tắt quá trình chuyển đổi từ $10$ thuộc tính gốc sang $12$ đặc trưng cơ sở và các hệ biểu diễn đầu vào tương ứng cho từng nhóm mô hình.
+
+\begin{table}[htbp]
+\centering
+\caption{Quá trình chuyển đổi số chiều đặc trưng của bộ dữ liệu \textit{Give Me Some Credit} theo từng giai đoạn}
+\label{tab:2.7a}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\centering\arraybackslash}p{0.10\textwidth}>{\raggedright\arraybackslash}p{0.34\textwidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Giai đoạn / Bộ đặc trưng} & \textbf{Số cột} & \textbf{Quy tắc chuyển đổi} & \textbf{Nhóm mô hình sử dụng} \\
+\midrule
+1. Thuộc tính gốc & $10$ & Giữ nguyên $10$ cột số gốc và các giá trị \code{NaN} tự nhiên & Đầu vào cho quy trình \textit{Fold-safe WoE} (tự tạo biến và phân giỏ trong từng fold) \\
+\midrule
+2. Đặc trưng cơ sở sau làm sạch \& tạo đặc trưng & $12$ & Chuẩn hóa tên \code{credit\_utilization}, \code{dti\_proxy}; bổ sung $2$ biến mới: \code{late\_special\_code} (cờ nhị phân mã \code{96/98}) và \code{late\_count\_total} (tổng số lần trễ trên $3$ khung kỳ hạn khi đủ giá trị hợp lệ) & Giai đoạn trung gian; đầu vào tạo hệ biểu diễn WoE tham chiếu ($12$ cột) \\
+\midrule
+3. Ma trận số hóa đầy đủ (không khuyết) & $19$ & Chặn trần phân vị $99\%$ cho $10$ biến đuôi lệch phải (trừ \code{age}, \code{late\_special\_code}); điền trung vị \code{Train} và ghép $7$ cờ báo thiếu (\code{MonthlyIncome}, \code{NumberOfDependents}, $3$ cột quá hạn, \code{late\_count\_total}, \code{dti\_proxy}) & LightGBM tối ưu, LightGBM tiêu chuẩn và TabNet (kèm \code{StandardScaler}) \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 Từ các tập đã chia tách ở Mục~2.3.1, quy trình tiền xử lý được khớp duy nhất trên tập \code{Train}, lưu toàn bộ tham số đã học (ngưỡng cắt ngoại lai, phân giỏ WoE, giá trị điền khuyết), rồi áp dụng cố định sang cả bốn tập \code{Train}, \code{Validation}, \code{Test} và \code{Competition} để xuất ra ba dạng biểu diễn dữ liệu tương thích với từng họ thuật toán:
 
 \begin{enumerate}
-  \item \textbf{Hệ biểu diễn gốc / đặc trưng tổng hợp trước điền khuyết ($10$ cột ở GMSC; $159$ cột ở Home Credit):} Bảo toàn nguyên trạng các giá trị \code{NaN} tự nhiên và các biến phân loại gốc. Đây là đầu vào bắt buộc cho quy trình kiểm định chéo \textit{Fold-safe WoE} ở Chương~3 (nơi mọi ngưỡng cắt ngoại lai, phân giỏ và giá trị WoE phải được ước lượng lại từ đầu bên trong từng fold huấn luyện).
+  \item \textbf{Hệ biểu diễn gốc / đặc trưng tổng hợp trước điền khuyết ($10$ cột gốc ở GMSC; $159$ cột ở Home Credit):} Bảo toàn nguyên trạng các giá trị \code{NaN} tự nhiên và các biến phân loại gốc. Đây là đầu vào cho quy trình kiểm định chéo \textit{Fold-safe WoE} ở Chương~3, trong đó trên GMSC bước làm sạch/tạo $12$ đặc trưng cơ sở, chặn ngưỡng ngoại lai và mã hóa WoE được ước lượng lại từ đầu bên trong từng fold huấn luyện.
   \item \textbf{Hệ biểu diễn số hóa đầy đủ không khuyết ($19$ cột ở GMSC; $356$ cột ở Home Credit):}
   \begin{itemize}
-    \item \textit{Cắt ngưỡng ngoại lai (Winsorization học trên \code{Train}):} Trên \textit{Give Me Some Credit}, $10$ biến số có đuôi lệch phải được chặn trần tại phân vị thứ $99\%$ của tập \textit{Train} (ví dụ trần \code{MonthlyIncome} là $25.000{,}0$, trần \code{credit\_utilization} là $1{,}0883$, trần \code{dti\_proxy} là $2{,}9295$, trần \code{late\_count\_total} là $5{,}0$). Trên \textit{Home Credit}, mọi biến số liên tục có trên $10$ giá trị phân biệt được chặn hai đầu theo cặp phân vị $[1\%, 99\%]$ của tập \textit{Train}.
-    \item \textit{Điền khuyết kèm cờ báo thiếu:} Các ô số bị khuyết được điền bằng trung vị tập \code{Train} (sau khi cắt ngưỡng), đồng thời ghép thêm các cột nhị phân \code{*\_missing} cho mọi biến số có phát sinh khuyết trên tập \textit{Train} ($7$ cột cờ ở GMSC nâng tổng số chiều từ $12$ lên $19$ cột; $88$ cột cờ ở Home Credit).
+    \item \textit{Cắt ngưỡng ngoại lai (Winsorization học trên \code{Train}):} Trong $12$ đặc trưng cơ sở của \textit{Give Me Some Credit}, $10$ biến số có đuôi lệch phải được chặn trần tại phân vị thứ $99\%$ của tập \code{Train} (ví dụ trần \code{MonthlyIncome} là $25.000{,}0$, trần \code{credit\_utilization} là $1{,}0883$, trần \code{dti\_proxy} là $2{,}9295$, trần \code{late\_count\_total} là $5{,}0$). Hai đặc trưng còn lại không áp dụng chặn trần phân vị là biến cờ nhị phân \code{late\_special\_code} $\in \{0, 1\}$ và biến tuổi \code{age} (đã được lọc miền hợp lệ \code{age > 0}). Trên \textit{Home Credit}, mọi biến số liên tục có trên $10$ giá trị phân biệt được chặn hai đầu theo cặp phân vị $[1\%, 99\%]$ của tập \code{Train}.
+    \item \textit{Điền khuyết kèm cờ báo thiếu:} Các ô số bị khuyết được điền bằng trung vị tập \code{Train} (sau khi cắt ngưỡng), đồng thời ghép thêm các cột cờ nhị phân \code{*\_missing} cho mọi biến số có phát sinh giá trị khuyết trên tập \code{Train}. Cụ thể, trên \textit{Give Me Some Credit} có $7$ biến số phát sinh giá trị khuyết trên tập \code{Train}: $2$ biến khuyết gốc (\code{MonthlyIncome}, \code{NumberOfDependents}) và $5$ biến phát sinh khuyết sau khi che mã \code{96/98} và chuẩn hóa tỷ số nợ (\code{NumberOfTime30-59DaysPastDueNotWorse}, \code{NumberOfTime60-89DaysPastDueNotWorse}, \code{NumberOfTimes90DaysLate}, \code{late\_count\_total}, \code{dti\_proxy}), tạo ra $7$ cột cờ báo thiếu và nâng tổng số chiều từ $12$ lên $19$ cột. Trên \textit{Home Credit}, quy trình ghép thêm $88$ cột cờ báo thiếu tương ứng.
     \item \textit{Mã hóa biến phân loại an toàn với hạng mục hiếm (trên Home Credit):} Với mỗi biến trong $16$ biến phân loại, chỉ các hạng mục xuất hiện từ $\max(25, \, 0{,}005 \times N_{\text{train}}) = 923$ hồ sơ trở lên trên tập \textit{Train} mới được giữ làm danh mục chính; các hạng mục thưa hơn hoặc hạng mục lạ xuất hiện ở tập \textit{Validation/Test} được gom chung vào cột \code{<other>}, còn giá trị thiếu được tách thành cột \code{<missing>}, sinh ra $125$ cột chỉ báo one-hot. Ghép $143$ biến số đã điền trung vị, $88$ cờ báo thiếu và $125$ cột one-hot tạo thành ma trận số đầy đủ (không còn giá trị khuyết hay vô cực) gồm $356$ đặc trưng, phục vụ huấn luyện LightGBM và chuẩn hóa đầu vào cho mạng học sâu TabNet.
   \end{itemize}
   \item \textbf{Hệ biểu diễn mã hóa Weight of Evidence tham chiếu ($12$ cột ở GMSC; $159$ cột ở Home Credit):}
   \begin{itemize}
     \item Trên tập \textit{Train}, các biến số có trên $10$ giá trị phân biệt được chia tối đa $10$ giỏ theo các điểm cắt phân vị thập phân (\code{deciles}), các biến rời rạc ít giá trị được tách theo từng mức quan sát, kết hợp một giỏ riêng cho \code{Missing} (và giỏ \code{Other} cho hạng mục phân loại hiếm trên Home Credit), sau đó tính $\text{WoE}$ và $\text{IV}$ với hệ số làm trơn Laplace $\alpha = 0{,}5$ theo đúng Công thức~\eqref{eq:1.20}--\eqref{eq:1.21}.
-    \item Bảng~\ref{tab:2.7} liệt kê $6$ đặc trưng có chỉ số $\text{IV}$ tham chiếu cao nhất ước lượng trên toàn bộ tập \textit{Train} của mỗi bộ dữ liệu. Trên \textit{Give Me Some Credit}, năm biến phản ánh trực tiếp tần suất quá hạn và tỷ lệ sử dụng hạn mức đều đạt $\text{IV} > 0{,}60$ (cao nhất là \code{late\_count\_total} với $\text{IV} = 1{,}4909$ và \code{credit\_utilization} với $\text{IV} = 1{,}1281$); rà soát nghiệp vụ xác nhận đây là các biến quan sát trong $2$ năm quá khứ trước kỳ dự báo chứ không phải rò rỉ từ nhãn tương lai, lý giải vì sao khả năng phân tách tiềm năng trên bộ dữ liệu này rất cao. Ngược lại, trên \textit{Home Credit Default Risk}, biến mạnh nhất là \code{EXT\_SOURCE\_3} có $\text{IV} = 0{,}3350$, kế đến là \code{EXT\_SOURCE\_2} ($\text{IV} = 0{,}2985$), \code{EXT\_SOURCE\_1} ($\text{IV} = 0{,}1550$), thâm niên làm việc \code{employment\_years} ($\text{IV} = 0{,}1108$) và tỷ lệ nợ tại trung tâm tín dụng \code{bureau\_debt\_to\_credit} ($\text{IV} = 0{,}1039$), cho thấy sức mạnh dự báo phân tán trên sự kết hợp giữa nguồn điểm bên ngoài, sự ổn định nghề nghiệp và các đặc trưng tổng hợp lịch sử đa bảng.
+    \item Bảng~\ref{tab:2.7} liệt kê $6$ đặc trưng có chỉ số $\text{IV}$ tham chiếu cao nhất ước lượng trên toàn bộ tập \textit{Train} của mỗi bộ dữ liệu. Trên \textit{Give Me Some Credit}, năm biến phản ánh trực tiếp tần suất quá hạn và tỷ lệ sử dụng hạn mức đều đạt $\text{IV} > 0{,}60$ (cao nhất là \code{late\_count\_total} với $\text{IV} = 1{,}4909$ và \code{credit\_utilization} với $\text{IV} = 1{,}1281$); rà soát nghiệp vụ xác nhận đây là các biến quan sát trong $2$ năm quá khứ trước kỳ dự báo chứ không phải rò rỉ từ nhãn tương lai, giúp giải thích mức phân tách cao đạt được ở phần thực nghiệm. Ngược lại, trên \textit{Home Credit Default Risk}, biến mạnh nhất là \code{EXT\_SOURCE\_3} có $\text{IV} = 0{,}3350$, kế đến là \code{EXT\_SOURCE\_2} ($\text{IV} = 0{,}2985$), \code{EXT\_SOURCE\_1} ($\text{IV} = 0{,}1550$), thâm niên làm việc \code{employment\_years} ($\text{IV} = 0{,}1108$) và tỷ lệ nợ tại trung tâm tín dụng \code{bureau\_debt\_to\_credit} ($\text{IV} = 0{,}1039$), cho thấy sức mạnh dự báo phân tán trên sự kết hợp giữa nguồn điểm bên ngoài, sự ổn định nghề nghiệp và các đặc trưng tổng hợp lịch sử đa bảng.
   \end{itemize}
 \end{enumerate}
 

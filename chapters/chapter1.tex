@@ -1,7 +1,7 @@
 \chapter{CƠ SỞ LÝ THUYẾT}
 \section{Tổng quan bài toán và các hướng tiếp cận liên quan}
 
-\subsection{Bài toán đánh giá rủi ro tín dụng dưới góc độ Học máy}
+\subsection{Bài toán đánh giá rủi ro tín dụng dưới góc độ học máy}
 
 Trong hoạt động tài chính -- ngân hàng, rủi ro tín dụng (\textit{Credit Risk}) là rủi ro phát sinh khi bên vay không thực hiện đầy đủ hoặc đúng hạn nghĩa vụ trả nợ gốc và lãi theo hợp đồng đã cam kết \cite{siddiqi2017}. Tùy theo giai đoạn trong vòng đời khoản vay, nghiệp vụ chấm điểm tín dụng (\textit{Credit Scoring}) thường được chia thành hai bài toán chính: chấm điểm thẩm định hồ sơ (\textit{Application Scoring}), đánh giá rủi ro tại thời điểm khách hàng nộp đơn xin vay dựa trên thông tin nhân khẩu học, năng lực tài chính và lịch sử tín dụng sẵn có; và chấm điểm hành vi (\textit{Behavioral Scoring}), theo dõi động thái giao dịch, trả góp của khách hàng hiện hữu để quản trị hạn mức hoặc cảnh báo sớm nợ quá hạn. Hai bộ dữ liệu thực nghiệm trong đề tài thuộc nhóm chấm điểm thẩm định hồ sơ kết hợp các đặc trưng tóm tắt hành vi thanh toán trong quá khứ.
 
@@ -11,7 +11,7 @@ Theo khung quản trị rủi ro hiện đại (như hiệp ước Basel II/III)
 \end{equation}
 trong đó $\text{PD}$ (\textit{Probability of Default}) là xác suất khách hàng vỡ nợ trong một khung thời gian xác định, $\text{LGD}$ (\textit{Loss Given Default}) là tỷ lệ tổn thất ròng trên dư nợ khi sự kiện vỡ nợ xảy ra, và $\text{EAD}$ (\textit{Exposure at Default}) là tổng dư nợ phơi nhiễm rủi ro tại thời điểm vỡ nợ. Trong ba tham số trên, ước lượng chính xác $\text{PD}$ là bài toán trung tâm của khâu xét duyệt tín dụng tự động và cũng là mục tiêu nghiên cứu của đề tài này.
 
-Khi ánh xạ sang bài toán Học máy có giám sát, tập dữ liệu lịch sử gồm $N$ hồ sơ đã biết kết quả thanh toán được biểu diễn dưới dạng $\mathcal{D} = \{(\mathbf{x}_i, y_i)\}_{i=1}^N$, với vector đặc trưng $\mathbf{x}_i = (x_{i1}, x_{i2}, \dots, x_{id})^\top \in \mathcal{X} \subseteq \mathbb{R}^d$ và biến mục tiêu nhị phân $y_i \in \{0, 1\}$. Theo quy ước xuyên suốt báo cáo:
+Khi ánh xạ sang bài toán học máy có giám sát, tập dữ liệu lịch sử gồm $N$ hồ sơ đã biết kết quả thanh toán được biểu diễn dưới dạng $\mathcal{D} = \{(\mathbf{x}_i, y_i)\}_{i=1}^N$, với vector đặc trưng $\mathbf{x}_i = (x_{i1}, x_{i2}, \dots, x_{id})^\top \in \mathcal{X} \subseteq \mathbb{R}^d$ và biến mục tiêu nhị phân $y_i \in \{0, 1\}$. Theo quy ước xuyên suốt báo cáo:
 \begin{itemize}
   \item $y_i = 1$ (\textit{Event / Bad}): hồ sơ phát sinh sự kiện vỡ nợ hoặc quá hạn nghiêm trọng theo định nghĩa của từng tập dữ liệu.
   \item $y_i = 0$ (\textit{Non-event / Good}): hồ sơ thực hiện nghĩa vụ trả nợ bình thường.
@@ -26,19 +26,19 @@ Khác với các bài toán phân loại nhị phân thông thường chỉ cầ
 
 \subsection{Các hướng tiếp cận liên quan trên dữ liệu tín dụng dạng bảng}
 
-Lịch sử phát triển các mô hình dự đoán rủi ro tín dụng trên dữ liệu cấu trúc dạng bảng (\textit{Tabular Data}) ghi nhận ba nhóm hướng tiếp cận tiêu biểu, phản ánh sự chuyển dịch từ các mô hình tham số tuyến tính sang học tập hợp phi tuyến và học biểu diễn sâu:
+Lịch sử phát triển các mô hình dự đoán rủi ro tín dụng trên dữ liệu cấu trúc dạng bảng (\textit{Tabular Data}) ghi nhận ba nhóm hướng tiếp cận tiêu biểu, phản ánh sự chuyển dịch từ các mô hình tham số tuyến tính sang học tổ hợp phi tuyến và học biểu diễn sâu:
 
 \begin{itemize}
-  \item \textbf{Hướng tiếp cận thống kê truyền thống và Bảng điểm tín dụng (\textit{Credit Scorecard}):} Từ các phương pháp phân tích phân biệt tuyến tính ban đầu, Hồi quy Logistic kết hợp rời rạc hóa biến (\textit{Binning}) và mã hóa trọng số bằng chứng (\textit{Weight of Evidence}, WoE) đã trở thành chuẩn mực công nghiệp trong nhiều thập kỷ \cite{siddiqi2017}. Bằng cách biến đổi từng khoảng giá trị của đặc trưng sang thang log-odds thực nghiệm, mô hình xử lý tự nhiên cả giá trị khuyết thiếu lẫn ngoại lai, đồng thời cho phép quy đổi toàn bộ hàm quyết định thành một bảng cộng điểm nguyên trực quan. Điểm hạn chế của hướng tiếp cận này là giả định cộng tính tuyến tính trên không gian WoE, khiến mô hình khó tự động nắm bắt các tương tác bậc cao giữa hàng trăm biến lịch sử nếu không được chuyên gia thiết kế đặc trưng chéo thủ công.
-  \item \textbf{Hướng tiếp cận cây quyết định tăng cường (\textit{Gradient Boosted Decision Trees}, GBDT):} Các thuật toán GBDT hiện đại như XGBoost, LightGBM \cite{ke2017} và CatBoost xây dựng một tập hợp tuần tự các cây hồi quy nông để xấp xỉ gradient âm của hàm mất mát. Nhiều nghiên cứu thực nghiệm quy mô lớn trên dữ liệu dạng bảng chỉ ra rằng các họ mô hình dựa trên cây quyết định vẫn duy trì ưu thế rõ rệt khi dữ liệu có thuộc tính không đồng nhất, phân phối lệch nặng, chứa nhiều biến không liên quan và có ranh giới quyết định bất quy tắc theo từng ngưỡng trục tọa độ \cite{grinsztajn2022}. Trong lĩnh vực tín dụng, LightGBM đặc biệt phù hợp nhờ khả năng tự học nhánh rẽ cho giá trị khuyết thiếu (\code{NaN}) và tốc độ huấn luyện nhanh trên hàng trăm nghìn bản ghi. Đổi lại, GBDT là mô hình hộp đen phi tuyến nên cần kết hợp các phương pháp hậu giải thích như SHAP \cite{lundberg2017} và hiệu chỉnh xác suất sau huấn luyện.
-  \item \textbf{Hướng tiếp cận Học sâu cho dữ liệu bảng (\textit{Deep Tabular Learning}):} Lấy cảm hứng từ thành công của mạng nơ-ron sâu trên ảnh và ngôn ngữ, nhiều kiến trúc chuyên biệt cho dữ liệu bảng đã được đề xuất như TabNet \cite{arik2021}, NODE hay FT-Transformer. Trong đó, TabNet đưa cơ chế chú ý tuần tự thưa (\textit{Sequential Sparse Attention}) vào mạng nơ-ron nhằm mô phỏng hành vi chọn lọc đặc trưng theo từng bước giống cây quyết định nhưng vẫn huấn luyện đầu -- cuối bằng lan truyền ngược. Dù cung cấp góc nhìn đối sánh hữu ích về khả năng học biểu diễn và giải thích qua mặt nạ chú ý, các mạng học sâu trên dữ liệu bảng thường nhạy cảm với siêu tham số, yêu cầu chuẩn hóa đầu vào không có giá trị khuyết và tiêu tốn tài nguyên tính toán lớn hơn đáng kể so với GBDT.
+  \item \textbf{Hướng tiếp cận thống kê truyền thống và bảng điểm tín dụng (\textit{Credit Scorecard}):} Từ các phương pháp phân tích phân biệt tuyến tính ban đầu, Hồi quy Logistic kết hợp rời rạc hóa biến (\textit{Binning}) và mã hóa trọng số bằng chứng (\textit{Weight of Evidence}, WoE) đã trở thành chuẩn mực công nghiệp trong nhiều thập kỷ \cite{siddiqi2017}. Bằng cách biến đổi từng khoảng giá trị của đặc trưng sang thang log-odds thực nghiệm, mô hình xử lý tự nhiên cả giá trị khuyết thiếu lẫn ngoại lai, đồng thời cho phép quy đổi toàn bộ hàm quyết định thành một bảng cộng điểm nguyên trực quan. Điểm hạn chế của hướng tiếp cận này là giả định cộng tính tuyến tính trên không gian WoE, khiến mô hình khó tự động nắm bắt các tương tác bậc cao giữa hàng trăm biến lịch sử nếu không được chuyên gia thiết kế đặc trưng chéo thủ công.
+  \item \textbf{Hướng tiếp cận cây quyết định tăng cường (\textit{Gradient Boosted Decision Trees}, GBDT):} Các thuật toán GBDT hiện đại như XGBoost, LightGBM \cite{ke2017} và CatBoost xây dựng một tập hợp tuần tự các cây hồi quy nông để xấp xỉ gradient âm của hàm mất mát. Nhiều nghiên cứu thực nghiệm quy mô lớn trên dữ liệu dạng bảng chỉ ra rằng các họ mô hình dựa trên cây quyết định thường cho kết quả tốt hơn khi dữ liệu có thuộc tính không đồng nhất, phân phối lệch nặng, chứa nhiều biến không liên quan và có ranh giới quyết định bất quy tắc theo từng ngưỡng trục tọa độ \cite{grinsztajn2022}. Trong lĩnh vực tín dụng, LightGBM có ưu điểm ở khả năng tự học nhánh rẽ cho giá trị khuyết thiếu (\code{NaN}) và tốc độ huấn luyện nhanh trên hàng trăm nghìn bản ghi. Đổi lại, GBDT là mô hình hộp đen phi tuyến nên cần kết hợp các phương pháp hậu giải thích như SHAP \cite{lundberg2017} và hiệu chỉnh xác suất sau huấn luyện.
+  \item \textbf{Hướng tiếp cận học sâu cho dữ liệu bảng (\textit{Deep Tabular Learning}):} Lấy cảm hứng từ thành công của mạng nơ-ron sâu trên ảnh và ngôn ngữ, nhiều kiến trúc chuyên biệt cho dữ liệu bảng đã được đề xuất như TabNet \cite{arik2021}, NODE hay FT-Transformer. Trong đó, TabNet đưa cơ chế chú ý tuần tự thưa (\textit{Sequential Sparse Attention}) vào mạng nơ-ron nhằm mô phỏng hành vi chọn lọc đặc trưng theo từng bước giống cây quyết định nhưng vẫn huấn luyện đầu -- cuối bằng lan truyền ngược. Dù cung cấp góc nhìn đối sánh hữu ích về khả năng học biểu diễn và giải thích qua mặt nạ chú ý, các mạng học sâu trên dữ liệu bảng thường nhạy cảm với siêu tham số, yêu cầu chuẩn hóa đầu vào không có giá trị khuyết và tiêu tốn tài nguyên tính toán lớn hơn đáng kể so với GBDT.
 \end{itemize}
 
-Việc đặt cả ba đại diện, Logistic Regression + WoE Scorecard, LightGBM và TabNet, vào cùng một khung thực nghiệm giúp đề tài đánh giá khách quan sự đánh đổi giữa độ chính xác phân tách, chất lượng xác suất, chi phí tính toán và tính minh bạch diễn giải.
+Việc đặt cả ba đại diện (Logistic Regression + WoE Scorecard, LightGBM và TabNet) vào cùng một khung thực nghiệm giúp đề tài đánh giá khách quan sự đánh đổi giữa độ chính xác phân tách, chất lượng xác suất, chi phí tính toán và tính minh bạch diễn giải.
 
-\section{Các thuật toán Học máy sử dụng trong thực nghiệm}
+\section{Các thuật toán học máy sử dụng trong thực nghiệm}
 
-\subsection{Hồi quy Logistic và mô hình Bảng điểm tín dụng (Credit Scorecard)}
+\subsection{Hồi quy Logistic và mô hình bảng điểm tín dụng (Credit Scorecard)}
 
 \subsubsection{a) Mô hình hóa xác suất và hàm mất mát}
 
@@ -139,7 +139,7 @@ trong đó $\mathcal{T}_{\lambda_1}(G) = \text{sign}(G)\max(|G| - \lambda_1, 0)$
   \item \textbf{Xử lý tự nhiên giá trị khuyết thiếu (\code{NaN}):} Khi đánh giá một điểm chia trên đặc trưng có giá trị thiếu, LightGBM thử gán toàn bộ nhóm mẫu \code{NaN} sang nhánh trái hoặc nhánh phải và lưu lại hướng đi nào mang lại $\text{Gain}$ cao hơn làm nhánh mặc định. Nhờ vậy, thông tin ``khách hàng không có lịch sử tín dụng tại một bảng phụ'' có thể được cây khai thác trực tiếp mà không bắt buộc phải gán giá trị trung vị nhân tạo.
 \end{enumerate}
 
-\subsection{Mạng học sâu chú ý tuần tự TabNet}
+\subsection{Mạng học sâu TabNet với cơ chế chú ý tuần tự}
 
 \subsubsection{a) Kiến trúc quyết định đa bước (Sequential Multi-step Architecture)}
 
@@ -179,9 +179,9 @@ Sau $N_{\text{steps}}$ bước quyết định, các vector quyết định thà
 \end{aligned}
 \end{equation}
 
-\section{Các kỹ thuật tiền xử lý đặc thù và bộ độ đo đánh giá}
+\section{Kỹ thuật tiền xử lý, hiệu chỉnh xác suất và các chỉ số đánh giá}
 
-\subsection{Các kỹ thuật tiền xử lý và hiệu chỉnh xác suất đặc thù}
+\subsection{Kỹ thuật tiền xử lý và hiệu chỉnh xác suất cho dữ liệu tín dụng}
 
 \subsubsection{a) Xử lý ngoại lai và khuyết thiếu bảo toàn thông tin tín dụng}
 
@@ -241,7 +241,7 @@ Bên cạnh phép khử độ lệch tiên nghiệm giải tích, các mô hình
   \item \textbf{Hồi quy đơn điệu phi tham số (\textit{Isotonic Regression}):} Tìm hàm bậc thang không giảm $g: [0, 1] \to [0, 1]$ cực tiểu hóa tổng bình phương sai số $\sum_i (y_i - g(\tilde{p}_i))^2$ bằng thuật toán \textit{Pool Adjacent Violators Algorithm} (PAVA). Isotonic Regression linh hoạt hơn khi độ lệch xác suất không mang dạng đường cong chữ S đối xứng, nhưng cần kiểm định chéo trên tập đủ lớn để tránh hiện tượng bậc thang quá khớp cục bộ.
 \end{enumerate}
 
-\subsection{Bộ độ đo đánh giá mô hình và công cụ giải thích}
+\subsection{Các chỉ số đánh giá mô hình và phương pháp giải thích}
 
 \subsubsection{a) Hạn chế của độ chính xác tổng thể (Accuracy) trên dữ liệu mất cân bằng}
 
